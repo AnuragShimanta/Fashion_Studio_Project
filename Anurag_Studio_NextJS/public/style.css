@@ -1,0 +1,348 @@
+/* HIGH-END DARK-MODE DESIGN SUITE */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #09090b;
+    color: #ffffff;
+}
+
+.mono {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* INPUT & TEXTAREA */
+input::placeholder,
+textarea::placeholder {
+    color: #3f3f46;
+}
+
+input:focus,
+textarea:focus {
+    outline: none;
+}
+
+/* BUTTONS */
+button {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* TECHNICAL CARDS */
+.technical-card {
+    background: #18181b;
+    border: 1px solid #27272a;
+    transition: all 0.3s ease;
+}
+
+.technical-card:hover {
+    border-color: #3f3f46;
+}
+
+/* COLOR SWATCH */
+.color-swatch {
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.color-swatch:hover {
+    transform: scale(1.02);
+}
+
+/* ANIMATIONS */
+#results {
+    animation: fadeIn 0.8s ease-out;
+}
+
+.technical-card {
+    animation: slideIn 0.5s ease-out backwards;
+}
+
+.technical-card:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.technical-card:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.technical-card:nth-child(3) {
+    animation-delay: 0.2s;
+}
+
+.technical-card:nth-child(4) {
+    animation-delay: 0.25s;
+}
+
+.technical-card:nth-child(5) {
+    animation-delay: 0.3s;
+}
+
+.technical-card:nth-child(6) {
+    animation-delay: 0.35s;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* MODAL */
+#prompt-modal {
+    backdrop-filter: blur(8px);
+}
+
+/* VIEW MODE TOGGLE */
+.view-toggle {
+    background: #27272a;
+    border: 1px solid #3f3f46;
+    color: #71717a;
+}
+
+.view-toggle.active {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+}
+
+.view-toggle:hover:not(.active) {
+    background: #3f3f46;
+    color: #a1a1aa;
+}
+
+/* SKETCH VIEW MODE BUTTONS */
+.view-mode-btn {
+    background: #27272a;
+    border: 1px solid #3f3f46;
+    color: #71717a;
+    transition: all 0.2s ease;
+}
+
+.view-mode-btn.active {
+    background: #52525b;
+    color: #ffffff;
+    border-color: #71717a;
+}
+
+.view-mode-btn:hover:not(.active) {
+    background: #3f3f46;
+    color: #a1a1aa;
+}
+
+/* LOADING OVERLAY */
+#loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(9,9,11,0.92);
+    backdrop-filter: blur(10px);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+}
+
+#loading-overlay.hidden {
+    display: none;
+}
+
+.loading-ring {
+    width: 64px;
+    height: 64px;
+    border: 3px solid #27272a;
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loading-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.loading-step {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #3f3f46;
+    transition: color 0.5s ease, opacity 0.5s ease;
+    opacity: 0.4;
+}
+
+.loading-step.active {
+    color: #ffffff;
+    opacity: 1;
+}
+
+.loading-step.done {
+    color: #52525b;
+    opacity: 0.6;
+}
+
+.loading-dots::after {
+    content: '';
+    animation: dots 1.2s steps(4, end) infinite;
+}
+
+@keyframes dots {
+    0%   { content: ''; }
+    25%  { content: '.'; }
+    50%  { content: '..'; }
+    75%  { content: '...'; }
+    100% { content: ''; }
+}
+
+/* LOADING SPINNER (legacy) */
+.loading-spinner {
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* KEYWORD TOOLTIP */
+.keyword-info-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #27272a;
+    border: 1px solid #3f3f46;
+    color: #71717a;
+    font-size: 10px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    margin-left: 6px;
+    transition: all 0.2s ease;
+    vertical-align: middle;
+}
+
+.keyword-info-btn:hover {
+    background: #3f3f46;
+    color: #ffffff;
+    border-color: #52525b;
+    transform: none;
+}
+
+.keyword-tooltip {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #18181b;
+    border: 1px solid #3f3f46;
+    padding: 12px 16px;
+    width: 260px;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    font-family: 'Inter', sans-serif;
+}
+
+.keyword-info-btn:hover .keyword-tooltip {
+    opacity: 1;
+}
+
+.keyword-tooltip::before {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 8px;
+    height: 8px;
+    background: #18181b;
+    border-right: 1px solid #3f3f46;
+    border-bottom: 1px solid #3f3f46;
+}
+
+.keyword-tooltip-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.keyword-tooltip-item {
+    font-size: 11px;
+    color: #71717a;
+    margin-bottom: 4px;
+    line-height: 1.5;
+}
+
+.keyword-tooltip-item strong {
+    color: #a1a1aa;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #09090b;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #27272a;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #3f3f46;
+}
+
+/* SELECTION */
+::selection {
+    background: #ffffff;
+    color: #000000;
+}

@@ -13,4 +13,4 @@ const log = {
     debug(msg, meta = {}) { if (ENV !== 'production') console.log(log._fmt('DEBUG', msg, meta)); }
 };
 
-module.exports = log;
+export default log;

@@ -1,0 +1,88 @@
+import { GoogleGenerativeAI } from '@google/generative-ai';
+import { logError } from '../../lib/supabase';
+import log from '../../lib/logger';
+
+const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
+const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-pro' });
+
+function getClientIp(req) {
+    return (
+        req.headers['x-forwarded-for']?.split(',')[0]?.trim() ||
+        req.headers['x-real-ip'] ||
+        'unknown'
+    );
+}
+
+export default async function handler(req, res) {
+    if (req.method !== 'POST') {
+        return res.status(405).json({ error: 'Method not allowed' });
+    }
+
+    const ip = getClientIp(req);
+    const { keywords } = req.body;
+
+    if (!keywords) {
+        return res.status(400).json({ error: 'Keywords are required' });
+    }
+
+    log.info('generate-narrative', { keywords: keywords.substring(0, 50), ip });
+
+    try {
+        const prompt = `You are a professional fashion designer and creative director. Generate a compelling fashion collection narrative based on these keywords: "${keywords}"
+
+Create a narrative with THREE sections (each 150-200 words):
+
+1. ATMOSPHERE: Describe the visual and emotional atmosphere of this collection. Use vivid, sensory language. Be conversational and natural - avoid AI-sounding phrases like "liminal space," "transcend," "navigate multiple realities." Write like a real person talking about fashion they're passionate about.
+
+2. PROTAGONIST: Describe who this collection is for. Be specific about their lifestyle, values, and needs. Use concrete examples of real people and situations. Keep it natural and relatable.
+
+3. PHILOSOPHY: Explain the design philosophy - how silhouettes, materials, colors, and construction serve the concept. Be specific about technical details but keep the tone conversational.
+
+IMPORTANT STYLE RULES:
+- Write in a natural, conversational tone
+- Use contractions (it's, they're, don't)
+- Keep sentences varied in length - mix short punchy ones with longer flowing ones
+- Avoid corporate/AI language
+- Be specific and concrete, not abstract
+- Sound like a real designer talking, not a marketing document
+
+Return ONLY a JSON object with this exact structure:
+{
+  "atmosphere": "your atmosphere text here",
+  "protagonist": "your protagonist text here",
+  "philosophy": "your philosophy text here"
+}`;
+
+        const result = await model.generateContent(prompt);
+        const response = await result.response;
+        const text = response.text();
+
+        let narrative;
+        try {
+            const jsonMatch = text.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+                narrative = JSON.parse(jsonMatch[0]);
+            } else {
+                throw new Error('No JSON found in response');
+            }
+        } catch (parseError) {
+            await logError('PARSE_ERROR', parseError.message, '/api/generate-narrative', { keywords }, ip);
+            narrative = {
+                atmosphere: text.substring(0, text.length / 3),
+                protagonist: text.substring(text.length / 3, 2 * text.length / 3),
+                philosophy: text.substring(2 * text.length / 3)
+            };
+        }
+
+        log.info('generate-narrative success', { ip });
+        res.json(narrative);
+
+    } catch (error) {
+        await logError('GEMINI_ERROR', error.message, '/api/generate-narrative', { keywords }, ip);
+        res.status(500).json({ error: 'Failed to generate narrative', message: error.message });
+    }
+}
+
+export const config = {
+    api: { bodyParser: { sizeLimit: '1mb' } }
+};

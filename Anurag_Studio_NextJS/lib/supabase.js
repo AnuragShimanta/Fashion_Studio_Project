@@ -1,9 +1,8 @@
-// Shared Supabase client — initialized once per serverless cold start
-const log = require('./logger');
+import log from './logger';
 
 let supabase = null;
 
-function getSupabase() {
+export function getSupabase() {
     if (supabase) return supabase;
 
     const url = process.env.SUPABASE_URL;
@@ -25,7 +24,7 @@ function getSupabase() {
     }
 }
 
-async function logError(errorType, errorMessage, endpoint, requestBody, ip) {
+export async function logError(errorType, errorMessage, endpoint, requestBody, ip) {
     log.error(`${errorType} on ${endpoint}`, { message: errorMessage, ip });
     const db = getSupabase();
     if (!db) return;
@@ -41,5 +40,3 @@ async function logError(errorType, errorMessage, endpoint, requestBody, ip) {
         log.error('Supabase error log insert failed', { error: e.message });
     }
 }
-
-module.exports = { getSupabase, logError };
