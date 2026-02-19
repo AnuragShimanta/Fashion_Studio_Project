@@ -4,6 +4,7 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const path = require('path');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 // Load environment variables
@@ -11,11 +12,50 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const ENV = process.env.NODE_ENV || 'development';
 
+// ============================================================
+// Structured Logger
+// ============================================================
+const log = {
+    _fmt(level, msg, meta = {}) {
+        const ts = new Date().toISOString();
+        const metaStr = Object.keys(meta).length
+            ? ' ' + JSON.stringify(meta)
+            : '';
+        return `[${ts}] [${level.padEnd(5)}] ${msg}${metaStr}`;
+    },
+    info(msg, meta) { console.log(log._fmt('INFO', msg, meta)); },
+    warn(msg, meta) { console.warn(log._fmt('WARN', msg, meta)); },
+    error(msg, meta) { console.error(log._fmt('ERROR', msg, meta)); },
+    debug(msg, meta) { if (ENV === 'development') console.log(log._fmt('DEBUG', msg, meta)); }
+};
+
+// ============================================================
 // Middleware
+// ============================================================
 app.use(cors());
 app.use(express.json());
-app.use(express.static('.'));
+
+// Serve static files using __dirname so Vercel resolves correctly
+app.use(express.static(path.join(__dirname)));
+
+// Request logger
+app.use((req, res, next) => {
+    const start = Date.now();
+    res.on('finish', () => {
+        const ms = Date.now() - start;
+        const level = res.statusCode >= 500 ? 'error'
+            : res.statusCode >= 400 ? 'warn'
+                : 'info';
+        log[level](`${req.method} ${req.path}`, {
+            status: res.statusCode,
+            ms,
+            ip: req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress
+        });
+    });
+    next();
+});
 
 // Initialize Gemini API
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
@@ -29,19 +69,17 @@ function initSupabase() {
     const key = process.env.SUPABASE_SERVICE_KEY;
 
     if (!url || url.includes('your-project-id') || !key || key.includes('your-service-role')) {
-        console.warn('[Supabase] Not configured — sessions will not be saved. See SUPABASE_SETUP.md');
+        log.warn('Supabase not configured — sessions will not be saved. See SUPABASE_SETUP.md');
         return null;
     }
 
     try {
         const { createClient } = require('@supabase/supabase-js');
-        const client = createClient(url, key, {
-            auth: { persistSession: false }
-        });
-        console.log('[Supabase] Connected successfully');
+        const client = createClient(url, key, { auth: { persistSession: false } });
+        log.info('Supabase connected', { project: url.split('.')[0].split('//')[1] });
         return client;
     } catch (err) {
-        console.error('[Supabase] Failed to initialize:', err.message);
+        log.error('Supabase failed to initialize', { error: err.message });
         return null;
     }
 }
@@ -50,6 +88,7 @@ supabase = initSupabase();
 
 // ---------- Helper: Log Error to Supabase ----------
 async function logError(errorType, errorMessage, endpoint, requestBody, ip) {
+    log.error(`${errorType} on ${endpoint}`, { message: errorMessage, ip });
     if (!supabase) return;
     try {
         await supabase.from('error_logs').insert({
@@ -60,7 +99,7 @@ async function logError(errorType, errorMessage, endpoint, requestBody, ip) {
             ip_address: ip || null
         });
     } catch (e) {
-        console.error('[Supabase] Failed to log error:', e.message);
+        log.error('Supabase error log insert failed', { error: e.message });
     }
 }
 
@@ -361,10 +400,26 @@ app.get('/api/health', (req, res) => {
 });
 
 // ============================================================
+// Catch-all: serve index.html for any unmatched route
+// (keeps the app working on direct URL visits)
+// ============================================================
+app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// ============================================================
+// Global error handler
+// ============================================================
+app.use((err, req, res, next) => {
+    log.error('Unhandled server error', { error: err.message, path: req.path });
+    res.status(500).json({ error: 'Internal server error', message: err.message });
+});
+
+// ============================================================
 // Start server
 // ============================================================
 app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-    console.log(`Gemini API: ${process.env.GOOGLE_API_KEY ? 'Configured' : 'NOT configured'}`);
-    console.log(`Supabase: ${supabase ? 'Connected' : 'Not configured (see SUPABASE_SETUP.md)'}`);
+    log.info('Server started', { port: PORT, env: ENV });
+    log.info('Gemini API', { status: process.env.GOOGLE_API_KEY ? 'configured' : 'NOT configured' });
+    log.info('Supabase', { status: supabase ? 'connected' : 'not configured' });
 });
