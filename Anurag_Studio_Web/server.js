@@ -416,10 +416,16 @@ app.use((err, req, res, next) => {
 });
 
 // ============================================================
-// Start server
+// Local development server
+// Vercel does NOT use app.listen() — it uses the exported app.
 // ============================================================
-app.listen(PORT, () => {
-    log.info('Server started', { port: PORT, env: ENV });
-    log.info('Gemini API', { status: process.env.GOOGLE_API_KEY ? 'configured' : 'NOT configured' });
-    log.info('Supabase', { status: supabase ? 'connected' : 'not configured' });
-});
+if (process.env.NODE_ENV !== 'production') {
+    app.listen(PORT, () => {
+        log.info('Server started (local)', { port: PORT, url: `http://localhost:${PORT}` });
+        log.info('Gemini API', { status: process.env.GOOGLE_API_KEY ? 'configured' : 'NOT configured' });
+        log.info('Supabase', { status: supabase ? 'connected' : 'not configured' });
+    });
+}
+
+// Export for Vercel serverless runtime
+module.exports = app;
