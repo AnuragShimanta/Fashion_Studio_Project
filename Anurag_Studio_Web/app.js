@@ -811,102 +811,210 @@ REQUIREMENTS:
 - Front and back views side-by-side
 - PURE WHITE BACKGROUND, clean line work`;
 
-    // PROMPT C: 2D Pattern Map — Helen Joseph-Armstrong methodology
+    // PROMPT C: 2D Pattern Map — Dynamically built from actual garment data
+    // Analyse the silhouette to determine garment type and correct pieces
+    const sil = outfit.silhouette.toLowerCase();
+    const fab = outfit.fabric.toLowerCase();
+
+    // ── Determine garment category from silhouette ──
+    const isJacket = /jacket|blazer|coat|trench|parka|anorak|bomber|overcoat|double.breast/.test(sil);
+    const isTrousers = /trouser|pant|peg|wide.leg|tapered|palazzo|cargo|jogger|culotte/.test(sil);
+    const isSkirt = /skirt|a.line|pencil skirt|maxi skirt|mini skirt|flare skirt|pleated skirt/.test(sil);
+    const isDress = /dress|gown|jumpsuit|romper|shift|wrap dress|slip dress/.test(sil);
+    const hasSleeves = /sleeve|long sleeve|short sleeve|bishop|bell sleeve|raglan|kimono sleeve|set.in/.test(sil);
+    const hasCollar = /collar|lapel|notch|peak|mandarin|stand|cowl neck|turtleneck/.test(sil);
+    const hasYoke = /yoke|panel|bib/.test(sil);
+    const hasPockets = /pocket|cargo|patch pocket|welt|side pocket/.test(sil);
+    const isAsymmet = /asymmet|drape|wrap|one.shoulder|diagonal/.test(sil);
+    const isBias = /bias|draped|cowl|fluid/.test(sil) || /silk|charmeuse|crepe/.test(fab);
+    const hasVolume = /volume|gather|ruffle|flare|circular|peplum|balloon|tuck/.test(sil);
+    const hasBoning = /corset|boning|bustier|structured/.test(sil);
+    const hasLining = /lining|lined|satin lining/.test(sil) || isJacket;
+
+    // ── Build the garment-specific pattern pieces list ──
+    let piecesList = '';
+    let dartNotes = '';
+    let constructionNotes = '';
+
+    if (isJacket) {
+        piecesList = `
+• FRONT BODY (Left) — CUT 2 / SELF — includes lapel shape matching the silhouette
+• FRONT BODY (Right) — CUT 2 / SELF — button/closure extension added (3cm)
+• BACK BODY — CUT 1 ON FOLD / SELF — includes centre back seam if fitted
+• SIDE PANEL (Front + Back) — CUT 2 / SELF — for princess seam or side panel shaping
+• BACK FACING — CUT 2 / INTERFACING
+• FRONT FACING (Lapel facing) — CUT 2 / INTERFACING — shape exactly mirrors lapel
+• UNDER COLLAR — CUT 2 / INTERFACING — one CB seam, collar stand height labeled
+• TOP COLLAR — CUT 2 / SELF
+• WELT POCKET (upper + under) — CUT 4 / SELF — if pockets in design
+${hasSleeves ? '• SLEEVE (2-piece: upper + under sleeve) — CUT 2 EACH / SELF — head ease = 3–4cm\n• SLEEVE LINING — CUT 2 / LINING' : ''}
+${hasLining ? '• FULL LINING: FRONT, BACK, SIDE PANELS — CUT per body pieces / LINING' : ''}`;
+        dartNotes = `
+• Chest dart on FRONT BODY: transferred into princess seam OR side seam
+• Back waist suppression: side seam shaping (intake 1.5–2cm each side at waist)
+• Sleeve head notches: single notch FRONT, double notch BACK of sleeve cap
+• Lapel roll line: marked as dashed line from top button to notch point`;
+        constructionNotes = `
+• Interfacing: fuse to ALL facing pieces and under collar
+• Pad stitching area: mark on under collar with diagonal hatching
+• Button positions: drill holes at CF line, spacing from silhouette
+• Hardware (${outfit.hardware}): mark attachment points as drill holes`;
+
+    } else if (isTrousers) {
+        piecesList = `
+• FRONT TROUSER PANEL (Left + Right) — CUT 2 / SELF — crotch curve per silhouette
+• BACK TROUSER PANEL (Left + Right) — CUT 2 / SELF — back rise 3–4cm deeper than front
+• WAISTBAND — CUT 2 ON FOLD (inner + outer) / SELF — width per design
+• WAISTBAND INTERFACING — CUT 1 / INTERFACING
+• FRONT FLY FACING — CUT 2 / SELF
+• BACK POCKET BAG — CUT 4 / LINING FABRIC — if applicable
+${hasPockets ? '• FRONT POCKET BAG — CUT 4 / LINING — curved for comfort\n• FRONT POCKET FACING — CUT 2 / SELF' : ''}
+• BELT LOOP — CUT 6–8 / SELF — width 1cm, length 7cm`;
+        dartNotes = `
+• FRONT: Two front darts OR knife pleats (labeled) at waistline — width per silhouette
+• BACK: Two waist darts, parallel to CB (not mirrored) — standard Armstrong placement
+• Hip ease: 5cm total (1.25cm per seam) — note at hip line
+• Crotch curve: front = gradual curve, back = deeper concave — both labeled`;
+        constructionNotes = `
+• Inseam: single notch at crotch junction
+• Outseam: double notch at hip
+• Grain: parallel to inseam on front, parallel to outseam on back  
+• Hem: 4cm turn-up allowance`;
+
+    } else if (isSkirt) {
+        piecesList = `
+• FRONT SKIRT — CUT 1 ON FOLD (or CUT 2 for seamed CF) / SELF
+• BACK SKIRT — CUT 2 / SELF — CB seam with zip opening marked
+• WAISTBAND — CUT 2 / SELF — includes 2.5cm extension for hook & bar
+• WAISTBAND INTERFACING — CUT 1 / INTERFACING
+${hasVolume ? '• FLOUNCE / GODET INSERTS — show slash-and-spread diagram with spread amounts labeled' : ''}
+${hasPockets ? '• SIDE POCKET BAG — CUT 4 / LINING\n• POCKET FACING — CUT 2 / SELF' : ''}
+• HEM FACING (if curved hem) — CUT 1 / SELF — only if needed`;
+        dartNotes = `
+• FRONT: Two darts each side of CF — point toward fullest hip
+• BACK: Two darts each side of CB — wider than front darts
+${hasVolume ? '• SLASH LINES: Draw slash-and-spread diagram showing where fullness was added' : ''}
+• Hip ease marking at widest point of hip line`;
+        constructionNotes = `
+• Side seam: single notch FRONT, double notch BACK
+• CB zip: mark 20–22cm from waist
+• Hem: French curve at hem edge if circle/flare skirt`;
+
+    } else {
+        // Dress / gown / default
+        piecesList = `
+• FRONT BODICE — CUT ${isAsymmet ? '2 / SELF (asymmetric — no fold)' : '1 ON FOLD / SELF'}
+• BACK BODICE — CUT 2 / SELF — CB zip or closure marked
+• FRONT SKIRT — CUT ${isAsymmet ? '2' : '1 ON FOLD'} / SELF
+• BACK SKIRT — CUT 2 / SELF
+${hasSleeves ? '• SLEEVE — CUT 2 / SELF — type per silhouette (set-in, raglan, kimono)' : ''}
+${hasCollar ? '• COLLAR / NECKLINE FACING — CUT 2 / SELF + CUT 2 / INTERFACING' : '• NECKLINE FACING — CUT 2 / INTERFACING — shape mirrors neckline'}
+${hasYoke ? '• YOKE FRONT — CUT 2 / SELF\n• YOKE BACK — CUT 2 / SELF' : ''}
+${hasPockets ? '• SIDE POCKET BAG — CUT 4 / LINING' : ''}
+${hasBoning ? '• BONING CHANNEL CASING — CUT per number of bones / SELF — mark bone positions' : ''}
+${hasLining ? '• LINING BODICE FRONT + BACK — CUT per body pieces / LINING\n• LINING SKIRT FRONT + BACK — CUT per skirt pieces / LINING' : ''}`;
+        dartNotes = `
+• BODICE FRONT: Bust dart from side seam OR transferred to waist dart via pivot method
+  — Dart point stops 1" (2.5cm) short of bust apex
+${hasVolume ? '• FULLNESS: Slash-and-spread used at hem/bodice — show slash diagram with spread in cm' : ''}
+• BODICE BACK: Shoulder dart + waist dart shown on back piece
+• WAIST SEAM: Note if bodice and skirt are seamed at waist or self (PRINCESS LINE)`;
+        constructionNotes = `
+• Body seam ease: 1cm at armhole, 0.5cm at neckline
+• CF/CB: mark clearly — fold or seam depending on design
+${isAsymmet ? '• ASYMMETRIC PIECES: NO FOLD edges — cut both left and right separately, mirror pieces' : ''}
+${hasBoning ? '• BONING POSITIONS: Mark with double dotted lines on bodice front and back' : ''}`;
+    }
+
     const patternPrompt = `2D FLAT PATTERN MAP — HELEN JOSEPH-ARMSTRONG METHOD
-Patternmaking for Fashion Design (5th Ed.)
-
-GARMENT: ${outfit.name}
-COLLECTION: ${theme}
-SILHOUETTE: ${outfit.silhouette}
-FABRIC: ${outfit.fabric} / ${outfit.gsm}
+Patternmaking for Fashion Design, 5th Ed.
 
 ═══════════════════════════════════════════════
-SLOPER FOUNDATION & PATTERN PIECES
+GARMENT IDENTITY
 ═══════════════════════════════════════════════
+Name: ${outfit.name}
+Collection: ${theme}
+Silhouette: ${outfit.silhouette}
+Fabric: ${outfit.fabric} (${outfit.gsm})
+Hardware: ${outfit.hardware}
+Grain preference: ${isBias ? 'BIAS CUT — all grain lines at 45° to selvage' : 'STRAIGHT GRAIN — lengthwise grain parallel to selvage'}
 
-Draw ALL pattern pieces flat on a clean white background, arranged neatly with space between each piece. Each piece must be a precise 2D polygon with labeled edges.
-
-REQUIRED PATTERN PIECES (derive from silhouette):
-• FRONT BODICE — Cut 1 on fold (or Cut 2 if asymmetric)
-• BACK BODICE — Cut 1 on fold (or Cut 2 with CB seam)
-• FRONT SKIRT / FRONT PANEL — label accordingly
-• BACK SKIRT / BACK PANEL — label accordingly
-• SLEEVE — basic set-in sleeve block (1-piece) or as required
-• COLLAR / FACING / YOKE — include if applicable to silhouette
-• POCKET BAG — include if applicable
+CROSS-REFERENCE: The pattern pieces below MUST produce exactly the B&W technical flat for this garment when assembled. Every shape, seam, dart, and panel in the technical flat should correspond to a pattern piece shown here.
 
 ═══════════════════════════════════════════════
-DART MANIPULATION (Armstrong Method)
+REQUIRED PATTERN PIECES FOR THIS GARMENT
 ═══════════════════════════════════════════════
-
-On the FRONT BODICE, show:
-• Bust dart (original position from sloper)
-• If dart has been rotated/transferred — show NEW dart position with dashed pivot arc
-• Dart legs clearly drawn, dart point stopping 1" (2.5cm) from apex (bust point)
-• Dart labeled: "WAIST DART", "SIDE DART", or "FRENCH DART" as appropriate
-• If fullness added via slash-and-spread — show slash lines as dashed red lines, spread amount labeled in cm
-
-On SKIRT/PANTS pieces:
-• Waist darts noted and labeled
-• Ease allowance noted at hip line
+${piecesList}
 
 ═══════════════════════════════════════════════
-GRAIN LINES (Armstrong Convention)
+DART MANIPULATION & SHAPING (Armstrong Method)
 ═══════════════════════════════════════════════
-
-Every pattern piece MUST have:
-• A straight double-headed arrow (↕) indicating LENGTHWISE GRAIN (parallel to selvage)
-• Label: "STRAIGHT GRAIN" or "BIAS" if bias cut
-• CF (Center Front) and CB (Center Back) lines clearly marked
-• FOLD LINE shown as: — · — · — (dash-dot) where piece is cut on fold
+${dartNotes}
 
 ═══════════════════════════════════════════════
-SEAM ALLOWANCES
+CONSTRUCTION-SPECIFIC NOTES
 ═══════════════════════════════════════════════
-
-• Standard SA: 1.5 cm (5/8") on all seams — shown as thin outer dashed line
-• Hem allowance: 3–4 cm — labeled separately at hem edge
-• No SA on FOLD edges
-• SA labeled with measurement on at least 2 edges per piece
+${constructionNotes}
 
 ═══════════════════════════════════════════════
-NOTCHES, DRILL HOLES & MATCHING MARKS
+GRAIN LINES (Armstrong Convention — MANDATORY)
 ═══════════════════════════════════════════════
-
-• NOTCHES: Small triangles cut outward from seam line — single notch on front seams, double notch on back seams (Armstrong convention)
-• Match notches between corresponding pieces (e.g., sleeve notch to armscye notch)
-• DRILL HOLES (dot marks): Small circles at dart points, pocket placement, and button positions
-• Balance marks at side seams, shoulder seams, and waist joins
+Every piece MUST show:
+• Double-headed arrow (↕) = ${isBias ? 'BIAS (45° to selvage)' : 'STRAIGHT GRAIN (parallel to selvage)'}
+• CF and CB lines labeled on body pieces
+• FOLD LINE: — · — · — (blue dash-dot) where cut on fold
+• Grain label written along arrow
 
 ═══════════════════════════════════════════════
-PATTERN PIECE LABELS (on each piece)
+SEAM ALLOWANCES (Industry Standard)
 ═══════════════════════════════════════════════
+• All seams: 1.5 cm (5/8") — thin outer dashed line
+• Hem: 4 cm turn-up (or 2cm if curved/flared)
+• NO seam allowance on fold edges
+• Write "SA 1.5cm" on at least 2 sides per piece
 
-Each piece must be clearly labeled inside the shape:
-  [PIECE NAME]
-  CUT [number] — e.g., "CUT 2" or "CUT 1 ON FOLD"
-  [Fabric type if different — e.g., INTERFACING, LINING]
+═══════════════════════════════════════════════
+NOTCHES & DRILL HOLES (Armstrong Marking System)
+═══════════════════════════════════════════════
+• SINGLE NOTCH (▷) = front seams
+• DOUBLE NOTCH (▷▷) = back seams
+• Match notches: bodice side to skirt side, sleeve cap to armscye
+• DRILL HOLES (○) = dart points, pocket placement, button/snap positions for: ${outfit.hardware}
+• Balance marks at waist, hip, shoulder joins
 
-Example labels:
-  FRONT BODICE / CUT 1 ON FOLD / SELF
+═══════════════════════════════════════════════
+PATTERN LABELS (inside each piece)
+═══════════════════════════════════════════════
+Format: PIECE NAME / CUT # / FABRIC
+Examples for this garment:
+${isJacket ? `  FRONT BODY / CUT 2 / SELF
+  BACK BODY / CUT 1 ON FOLD / SELF
+  UNDER COLLAR / CUT 2 / INTERFACING` :
+            isTrousers ? `  FRONT TROUSER / CUT 2 / SELF
+  BACK TROUSER / CUT 2 / SELF
+  WAISTBAND / CUT 2 / SELF` :
+                isSkirt ? `  FRONT SKIRT / CUT 1 ON FOLD / SELF
+  BACK SKIRT / CUT 2 / SELF
+  WAISTBAND / CUT 2 / SELF` :
+                    `  FRONT BODICE / CUT 1 ON FOLD / SELF
   BACK BODICE / CUT 2 / SELF
-  SLEEVE / CUT 2 / SELF
-  FRONT FACING / CUT 2 / INTERFACING
+  FRONT SKIRT / CUT 1 ON FOLD / SELF`}
 
 ═══════════════════════════════════════════════
-RENDERING STYLE
+RENDERING REQUIREMENTS
 ═══════════════════════════════════════════════
+• PURE WHITE BACKGROUND — zero shadows, zero fills, zero textures
+• Construction lines: thin black 0.5pt
+• Seam allowance: dashed black 0.75pt
+• Fold lines: blue dash-dot
+• Grain arrows: dark grey
+• Dart lines: solid thin black
+• Notch triangles: solid filled black
+• Drill holes: small open circles ○
+• Layout: pieces arranged across page with clear spacing, largest pieces centered
+• Aesthetic: exact style of Helen Joseph-Armstrong 5th Ed. textbook diagram
+• NO illustration, NO body, NO croquis, NO color fills — flat 2D construction lines ONLY`;
 
-• PURE WHITE BACKGROUND — no shadows, no textures, no color fills
-• All construction lines: thin black (0.5pt)
-• Seam allowance dashed lines: medium black (0.75pt)
-• Fold lines (dash-dot): blue
-• Grain line arrows: dark grey
-• Dart stitching lines: thin solid
-• Notch triangles: solid black filled
-• Style: professional industry-standard patternmaking diagram, like a page from Armstrong 5th Ed.
-• NO garment illustration — ONLY flat 2D pattern pieces
-• NO body form, NO croquis, NO shading`;
 
 
     illustrationText.textContent = illustrationPrompt;
