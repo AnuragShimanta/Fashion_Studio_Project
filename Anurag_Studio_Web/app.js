@@ -786,30 +786,80 @@ REQUIREMENTS:
 - PURE WHITE BACKGROUND, clean editorial rendering
 - Style references: Zara lookbook, Vogue editorial illustration`;
 
-    // PROMPT B: B&W Technical Flat (Technical Mode)
-    const technicalPrompt = `PROMPT B: TECHNICAL B&W FLAT
+    // PROMPT B: B&W Technical Flat — exact mirror of Prompt A garment, no figure, no color
+    const technicalPrompt = `TECHNICAL B&W FLAT — EXACT MATCH TO COLOR ILLUSTRATION
 
-COLLECTION: ${theme}
-GARMENT: ${outfit.name}
+THIS IS THE SAME GARMENT as the color fashion illustration above.
+Every seam line, panel, closure, pocket, and hardware position shown here
+MUST BE IDENTICAL to the color croquis illustration. Only the rendering changes.
 
-TECHNICAL SPECIFICATIONS:
+═══════════════════════════════════════════════
+GARMENT IDENTITY (cross-reference Prompt A)
+═══════════════════════════════════════════════
+Collection: ${theme}
+Garment: ${outfit.name}
 Silhouette: ${outfit.silhouette}
-Fabric: ${outfit.fabric}
-Weight: ${outfit.gsm}
+Fabric: ${outfit.fabric} (${outfit.gsm})
 Hardware: ${outfit.hardware}
 
-RENDERING STYLE:
-Create clean, professional technical B&W flats for techpack documentation. NO COLOR, NO BODY.
+═══════════════════════════════════════════════
+WHAT TO DRAW — EXACT GARMENT DETAILS
+═══════════════════════════════════════════════
+Draw the garment as a TECHNICAL FLAT — hanging as if on an invisible body.
+The silhouette, proportions, and construction details must be IDENTICAL
+to what was shown on the croquis in Prompt A.
 
-REQUIREMENTS:
-- Clean black and white line drawing
-- No croquis or body form; garment shown flat
-- COMPLETE GARMENT: Full length from top to bottom
-- All construction details visible (seams, topstitching, hardware)
-- Hardware placement marked and labeled
-- Proportions accurate to final garment
-- Front and back views side-by-side
-- PURE WHITE BACKGROUND, clean line work`;
+SILHOUETTE SHAPE TO REPRODUCE EXACTLY:
+${outfit.silhouette}
+
+DESIGN DETAILS TO SHOW (from Prompt A illustration):
+- Every seam line that was visible on the croquis — reproduce as a thin line
+- Every panel, yoke, or section break — reproduce exactly
+- Neckline shape: match the exact neckline from the color illustration
+- Sleeve style + length: match exactly (or armhole shape if sleeveless)
+- Hem shape + length: match exactly
+- Closure (zip, buttons, wrap): shown at correct position, labeled
+- Pocket openings / flap shapes: same position and shape as color flat
+- Hardware (${outfit.hardware}): shown at the exact same positions with labels
+
+═══════════════════════════════════════════════
+CONSTRUCTION DETAIL LINES
+═══════════════════════════════════════════════
+- Topstitching: thin double lines 2–3mm apart along seams where applicable
+- Princess seams / panel seams: show as single clean lines
+- Dart legs: shown as thin V-shapes at their placed positions
+- Gathering / pleating: shown as short parallel tick marks along edge
+- Elastic waistband / waistband: separate rectangle at top, labeled
+- Zip: center teeth shown as small dashes down CF or CB line
+- Button positions: small circles (○) at correct spacing on CF line
+
+═══════════════════════════════════════════════
+VIEWS REQUIRED
+═══════════════════════════════════════════════
+Show BOTH views side by side, equal size, clearly separated:
+
+LEFT: FRONT VIEW
+- Full front of garment, all front design details visible
+- CF line (Center Front) marked as thin vertical dashed line
+
+RIGHT: BACK VIEW
+- Full back of garment, all back design details visible
+- CB line (Center Back) marked as thin vertical dashed line
+- Back zip / back closure / back yoke clearly shown
+
+═══════════════════════════════════════════════
+RENDERING RULES — STRICT
+═══════════════════════════════════════════════
+- PURE WHITE BACKGROUND — absolutely zero grey, zero shadows
+- ALL lines: clean black only — NO fills, NO grey shading, NO color
+- Outline weight: 1.5pt — bold clean silhouette
+- Interior seam lines: 0.5pt — thinner than outline
+- Topstitching: 0.5pt dashed line
+- NO body, NO mannequin, NO croquis, NO ghost figure
+- Garment floats flat, symmetric and pressed
+- Style: professional techpack B&W flat, industry standard
+- Proportions must match the color illustration EXACTLY`;
+
 
     // PROMPT C: 2D Pattern Map — Dynamically built from actual garment data
     // Analyse the silhouette to determine garment type and correct pieces
