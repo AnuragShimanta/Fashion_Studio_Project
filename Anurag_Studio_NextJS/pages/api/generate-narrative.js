@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { logError } from '../../lib/supabase';
 import log from '../../lib/logger';
+import { checkRateLimit } from '../../lib/rateLimit';
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
 const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-pro' });
@@ -19,6 +20,13 @@ export default async function handler(req, res) {
     }
 
     const ip = getClientIp(req);
+
+    const rateCheck = checkRateLimit(ip, { limit: 30, windowMs: 60 * 60 * 1000 });
+    if (!rateCheck.allowed) {
+        log.warn('generate-narrative rate limited', { ip });
+        return res.status(429).json({ error: 'Too many requests. Please wait before generating again.' });
+    }
+
     const { keywords } = req.body;
 
     if (!keywords) {
@@ -28,9 +36,16 @@ export default async function handler(req, res) {
     log.info('generate-narrative', { keywords: keywords.substring(0, 50), ip });
 
     try {
-        const prompt = `You are a professional fashion designer and creative director. Generate a compelling fashion collection narrative based on these keywords: "${keywords}"
+        const prompt = `You are a professional fashion designer and creative director. Generate a fashion collection theme name and narrative based on these keywords: "${keywords}"
 
-Create a narrative with THREE sections (each 150-200 words):
+THEME NAME RULES:
+- 2-4 words maximum
+- Poetic and evocative, not generic
+- Must feel like a real fashion collection title (e.g. "Gothic Monsoon", "Arctic Decay", "Ricky Goth", "Desert Bloom", "Cyberpunk Heritage")
+- Avoid clichés like "Elegance", "Luxe", "Chic", or anything that could apply to any collection
+- Should capture the specific tension or mood of the keywords
+
+NARRATIVE — THREE sections (each 150-200 words):
 
 1. ATMOSPHERE: Describe the visual and emotional atmosphere of this collection. Use vivid, sensory language. Be conversational and natural - avoid AI-sounding phrases like "liminal space," "transcend," "navigate multiple realities." Write like a real person talking about fashion they're passionate about.
 
@@ -48,6 +63,7 @@ IMPORTANT STYLE RULES:
 
 Return ONLY a JSON object with this exact structure:
 {
+  "themeName": "collection theme name here",
   "atmosphere": "your atmosphere text here",
   "protagonist": "your protagonist text here",
   "philosophy": "your philosophy text here"
@@ -68,6 +84,7 @@ Return ONLY a JSON object with this exact structure:
         } catch (parseError) {
             await logError('PARSE_ERROR', parseError.message, '/api/generate-narrative', { keywords }, ip);
             narrative = {
+                themeName: null,
                 atmosphere: text.substring(0, text.length / 3),
                 protagonist: text.substring(text.length / 3, 2 * text.length / 3),
                 philosophy: text.substring(2 * text.length / 3)

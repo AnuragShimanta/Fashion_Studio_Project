@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { logError } from '../../lib/supabase';
 import log from '../../lib/logger';
+import { checkRateLimit } from '../../lib/rateLimit';
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
 const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-pro' });
@@ -19,6 +20,13 @@ export default async function handler(req, res) {
     }
 
     const ip = getClientIp(req);
+
+    const rateCheck = checkRateLimit(ip, { limit: 30, windowMs: 60 * 60 * 1000 });
+    if (!rateCheck.allowed) {
+        log.warn('generate-outfits rate limited', { ip });
+        return res.status(429).json({ error: 'Too many requests. Please wait before generating again.' });
+    }
+
     const { keywords, themeName, count = 6 } = req.body;
 
     if (!keywords) {
@@ -35,7 +43,10 @@ For each outfit, create:
 2. COLOR: Main color with Pantone code (e.g., "Midnight Black / 19-0303 TCX")
 3. SILHOUETTE: Detailed silhouette description (e.g., "Asymmetric draped column with structured shoulders")
 4. FABRIC: Primary fabric with texture (e.g., "Silk charmeuse with matte crepe underlayer")
-5. HARDWARE: Specific hardware details (e.g., "Oxidized silver closures with hand-carved details")
+5. WEIGHT: Fabric weight using the correct unit for the fabric type:
+   - Use oz (ounces per square yard) for denim, canvas, and raw selvedge (e.g., "12 oz", "14.5 oz")
+   - Use GSM for all other fabrics (e.g., "180 GSM" for silk, "320 GSM" for structured wovens, "420 GSM" for heavy velvet)
+6. HARDWARE: Specific hardware details (e.g., "Oxidized silver closures with hand-carved details")
 
 IMPORTANT:
 - Make each outfit unique and different from the others
@@ -43,6 +54,7 @@ IMPORTANT:
 - Be specific and technical
 - Use real fashion terminology
 - Include actual Pantone TCX codes
+- Fabric weight unit must follow industry standards (oz for denim/canvas, GSM for everything else)
 
 Return ONLY a JSON array:
 [
@@ -55,6 +67,7 @@ Return ONLY a JSON array:
     },
     "silhouette": "silhouette description",
     "fabric": "fabric description",
+    "weight": "000 GSM or 00 oz",
     "hardware": "hardware description"
   }
 ]`;

@@ -14,12 +14,12 @@ export default function Home() {
             <div id="loading-overlay" className="hidden">
                 <div className="loading-ring"></div>
                 <div className="loading-steps">
-                    <div className="loading-step" id="step-theme">⬡ Building Theme<span className="loading-dots"></span></div>
-                    <div className="loading-step" id="step-narrative">⬡ Writing Narrative<span className="loading-dots"></span></div>
-                    <div className="loading-step" id="step-outfits">⬡ Designing Outfits<span className="loading-dots"></span></div>
-                    <div className="loading-step" id="step-render">⬡ Rendering Cards<span className="loading-dots"></span></div>
+                    <div className="loading-step" id="step-theme">Defining Theme<span className="loading-dots"></span></div>
+                    <div className="loading-step" id="step-narrative">Drafting Narrative<span className="loading-dots"></span></div>
+                    <div className="loading-step" id="step-outfits">Designing Outfits<span className="loading-dots"></span></div>
+                    <div className="loading-step" id="step-render">Composing Cards<span className="loading-dots"></span></div>
                 </div>
-                <p className="text-[10px] text-zinc-600 mono tracking-widest uppercase mt-2">{"Anurag's AI is working..."}</p>
+                <p className="text-[10px] text-zinc-600 mono tracking-widest uppercase mt-2">Processing collection brief</p>
             </div>
 
             {/* Header */}
@@ -31,7 +31,7 @@ export default function Home() {
                     </div>
                     <button
                         id="export-pdf-btn"
-                        className="hidden bg-white text-black px-8 py-3 text-sm font-bold tracking-wide hover:bg-zinc-200 transition uppercase"
+                        className="hidden bg-white text-black px-8 py-3 text-sm font-bold tracking-wide hover:bg-yellow-400 transition uppercase"
                     >
                         Export to PDF
                     </button>
@@ -68,12 +68,23 @@ export default function Home() {
                         />
                         <button
                             id="magic-btn"
-                            className="bg-white text-black px-16 py-4 text-sm font-bold tracking-wide hover:bg-zinc-200 transition uppercase"
+                            className="bg-white text-black px-16 py-4 text-sm font-bold tracking-wide hover:bg-yellow-400 transition uppercase"
                         >
-                            ✨ Magic Generate
+                            Generate Collection
                         </button>
                     </div>
+                    <p id="keyword-error" className="hidden text-[10px] text-red-400 mono tracking-wide mt-3">
+                        Please enter a keyword or mood to generate a collection.
+                    </p>
                 </section>
+
+                {/* Generation error banner */}
+                <div id="generation-error" className="hidden mb-8 border border-amber-800 bg-amber-950 px-5 py-3 flex items-center justify-between">
+                    <p className="text-[11px] text-amber-400 mono tracking-wide" id="generation-error-text">
+                        AI generation unavailable — showing offline content.
+                    </p>
+                    <button id="dismiss-generation-error" className="text-amber-600 hover:text-amber-300 text-lg leading-none ml-4">&times;</button>
+                </div>
 
                 {/* Results Container */}
                 <div id="results" className="hidden">
@@ -196,7 +207,7 @@ export default function Home() {
                     </div>
 
                     <div className="flex gap-3 pt-4 border-t border-zinc-800">
-                        <button id="copy-both" className="flex-1 bg-white text-black px-6 py-3 text-sm font-bold tracking-wide hover:bg-zinc-200 transition uppercase">
+                        <button id="copy-both" className="flex-1 bg-white text-black px-6 py-3 text-sm font-bold tracking-wide hover:bg-yellow-400 transition uppercase">
                             Copy All 3 Prompts
                         </button>
                         <button id="close-prompt" className="px-6 py-3 text-sm text-zinc-400 hover:text-white transition uppercase">
@@ -274,7 +285,7 @@ export default function Home() {
                     <div className="flex gap-3 mt-8">
                         <button
                             id="export-submit-btn"
-                            className="flex-1 bg-white text-black px-6 py-4 text-xs font-bold tracking-widest uppercase hover:bg-zinc-200 transition"
+                            className="flex-1 bg-white text-black px-6 py-4 text-xs font-bold tracking-widest uppercase hover:bg-yellow-400 transition"
                         >
                             Generate PDF
                         </button>

@@ -34,12 +34,65 @@ const copyBothBtn = document.getElementById('copy-both');
 // Export button
 const exportPdfBtn = document.getElementById('export-pdf-btn');
 
+// AbortController — cancels in-flight generation if user clicks again
+let currentAbortController = null;
+
+// Inline error elements
+const keywordError = document.getElementById('keyword-error');
+const generationError = document.getElementById('generation-error');
+const generationErrorText = document.getElementById('generation-error-text');
+const dismissGenerationError = document.getElementById('dismiss-generation-error');
+
+dismissGenerationError.addEventListener('click', () => {
+    generationError.classList.add('hidden');
+});
+
+function showKeywordError() {
+    keywordError.classList.remove('hidden');
+    keywordInput.classList.add('border-red-700');
+}
+
+function hideKeywordError() {
+    keywordError.classList.add('hidden');
+    keywordInput.classList.remove('border-red-700');
+}
+
+function showGenerationError(msg) {
+    generationErrorText.textContent = msg || 'AI generation unavailable — showing offline content.';
+    generationError.classList.remove('hidden');
+}
+
+keywordInput.addEventListener('input', hideKeywordError);
+
 // Collection data
 let currentCollection = {
     themeName: '',
     narrative: { atmosphere: '', protagonist: '', philosophy: '' },
     outfits: []
 };
+
+// Listeners for editable header fields — registered once at startup
+themeNameInput.addEventListener('input', (e) => {
+    currentCollection.themeName = e.target.value;
+});
+atmosphereInput.addEventListener('input', (e) => {
+    currentCollection.narrative.atmosphere = e.target.value;
+});
+protagonistInput.addEventListener('input', (e) => {
+    currentCollection.narrative.protagonist = e.target.value;
+});
+philosophyInput.addEventListener('input', (e) => {
+    currentCollection.narrative.philosophy = e.target.value;
+});
+
+// Detects the primary aesthetic from keywords — used by fallback generators
+function detectAesthetic(keywords) {
+    const w = keywords.toLowerCase();
+    if (w.includes('gothic')) return 'gothic';
+    if (w.includes('cyber') || w.includes('tech') || w.includes('digital')) return 'cyber';
+    if (w.includes('arctic') || w.includes('ice')) return 'arctic';
+    return 'default';
+}
 
 // Auto-theme name generator — keyword-resonant
 function generateThemeName(keywords) {
@@ -153,15 +206,16 @@ function generateThemeName(keywords) {
 }
 
 // Deep story generator - AI-powered with Gemini API
-async function generateNarrative(keywords) {
+async function generateNarrative(keywords, signal) {
     try {
         // Call backend API to generate narrative
-        const response = await fetch('http://localhost:3000/api/generate-narrative', {
+        const response = await fetch('/api/generate-narrative', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ keywords })
+            body: JSON.stringify({ keywords }),
+            signal
         });
 
         if (!response.ok) {
@@ -179,11 +233,12 @@ async function generateNarrative(keywords) {
     }
 }
 
-// Fallback narrative generator (used if API fails)
+// Fallback narrative generator (used if API fails) — also returns themeName
 function generateFallbackNarrative(keywords) {
-    const words = keywords.toLowerCase();
+    const themeName = generateThemeName(keywords);
+    const aesthetic = detectAesthetic(keywords);
 
-    if (words.includes('gothic')) {
+    if (aesthetic === 'gothic') {
         const variations = [
             {
                 atmosphere: "Think midnight cathedrals, rain-soaked cobblestones, the way shadows fall across old stone. Gothic has always lived in that sweet spot between beautiful and dark—ornate churches slowly crumbling, religious symbols turned into something personal. This collection comes from those in-between moments. Victorian mourning clothes meet modern streetwear. Corsets made with technical fabrics. Religious imagery as armor. It's all about contradiction: delicate lace next to heavy leather, flowing shapes with industrial zippers, romantic draping with actual pockets you can use.",
@@ -201,8 +256,8 @@ function generateFallbackNarrative(keywords) {
                 philosophy: "Every detail is intentional. Silhouettes reference historical garments but use contemporary construction. Boning creates structure. Draping adds movement. Asymmetry keeps things modern. The palette is rich: blacks that range from pure to faded, burgundies from bright to dried, purples from royal to bruised. Metallics add flash—tarnished silver, aged gold. Hardware is statement-making: oversized zippers, decorative chains, elaborate closures. Fabrics layer: sheer over opaque, soft over structured, matte over shine."
             }
         ];
-        return variations[Math.floor(Math.random() * variations.length)];
-    } else if (words.includes('cyber') || words.includes('tech') || words.includes('digital')) {
+        return { themeName, ...variations[Math.floor(Math.random() * variations.length)] };
+    } else if (aesthetic === 'cyber') {
         const variations = [
             {
                 atmosphere: "The city never sleeps, and neither does the rain. Neon signs flicker on wet concrete, turning puddles into liquid mirrors. Holographic ads bleed into the mist. The air hums with data, punctuated by rain hitting metal. This is the city at 3am—no facades, just raw infrastructure. Physical and digital blur together. Street-level tech vendors next to corporate towers. Encrypted messages in plain sight. Clothes that protect from surveillance and weather.",
@@ -220,15 +275,17 @@ function generateFallbackNarrative(keywords) {
                 philosophy: "Form follows function, but function can be beautiful. Water-resistant materials that breathe. Pockets positioned for actual use, not decoration. Reflective elements for visibility and disruption. Colors that work in low light: blacks, grays, with hits of electric color for accent. Adjustable everything—straps, cuffs, hems, hoods. Modular construction so pieces adapt to different needs. Hardware that works: YKK zippers, reinforced stitching, bartacked stress points. No logos, no branding, just performance."
             }
         ];
-        return variations[Math.floor(Math.random() * variations.length)];
-    } else if (words.includes('arctic') || words.includes('ice')) {
+        return { themeName, ...variations[Math.floor(Math.random() * variations.length)] };
+    } else if (aesthetic === 'arctic') {
         return {
+            themeName,
             atmosphere: "Endless white where sky meets ice with no clear line between them. Arctic design is about reduction—what's left when you strip away everything unnecessary. In places where survival depends on efficiency, where every gram matters, where being seen can save your life, design becomes purely functional. But there's beauty in that—the beauty of perfect adaptation, of form and function becoming one. This collection pulls from that: minimalism as survival strategy, white as presence of light (not absence of color), simplicity as refinement.",
             protagonist: "For people who value clarity over complexity. Minimalists who know less really is more. Designers who spend weeks on a single detail. Travelers who fit their whole wardrobe in a carry-on because every piece does multiple jobs. They don't need loud clothes—they need pieces that perform flawlessly, work in different situations, get better with use. They get that real luxury isn't excess, it's quality so good it becomes invisible. They want clothes that disappear into their lives, become extensions of their bodies, require no thought because they just work.",
             philosophy: "Reduction to essence. Every element must justify existing through function, form, or both. Silhouettes are clean but not simple—each line is considered, each seam has a purpose. Materials chosen for performance: insulation without bulk, water resistance without stiffness, durability without weight. Colors deliberately restrained: whites that reflect light, grays for neutrality, blacks that absorb heat. But within that restriction is infinite variation—fresh snow white versus aged ice, morning fog gray versus evening shadow. Hardware is minimal but precise: hidden closures, adjustable elements that lock tight, details that reveal themselves only in use. Design that respects intelligence, trusts you to appreciate subtlety, knows the most powerful statements are often the quietest."
         };
     } else {
         return {
+            themeName,
             atmosphere: `The concept comes from ${keywords}—a space where traditional boundaries dissolve and new possibilities open up. Think textures, light, and forms creating unexpected conversations. Materials speaking languages beyond conventional categories. This is considered design territory, where every element serves aesthetic and functional purposes. Intentional without being rigid, structured but allowing spontaneity, systems that create rather than constrain.`,
             protagonist: "For modern people who move between different worlds with ease. They value versatility without losing identity. They know real style isn't about trends—it's building personal aesthetics that outlast seasons. They want clothes that work as hard as they do, moving seamlessly between different environments and needs. Not interested in loud announcements—they prefer pieces that reveal quality through details, construction, and how they age.",
             philosophy: `Design philosophy uses ${keywords} as guides, not rules. Every silhouette refined through multiple iterations, balancing contemporary proportions with timeless construction. Materials chosen for performance and how they develop character over time. Color palette deliberately restrained for maximum versatility while keeping strong visual identity. Details considered but not overdone—each element earns its place through function or form, ideally both. Design that respects tradition and innovation, values heritage without being limited by it.`
@@ -258,15 +315,16 @@ function generateDressName(index, theme) {
 }
 
 // Generate 6 outfits - AI-powered with Gemini API
-async function generateOutfits(keywords, themeName) {
+async function generateOutfits(keywords, themeName, signal) {
     try {
         // Call backend API to generate outfits
-        const response = await fetch('http://localhost:3000/api/generate-outfits', {
+        const response = await fetch('/api/generate-outfits', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ keywords, themeName, count: 6 })
+            body: JSON.stringify({ keywords, themeName, count: 6 }),
+            signal
         });
 
         if (!response.ok) {
@@ -286,7 +344,7 @@ async function generateOutfits(keywords, themeName) {
                     tcx: outfit.color.tcx || '19-0303 TCX'
                 },
                 fabric: outfit.fabric,
-                gsm: '350 GSM', // Default GSM
+                gsm: outfit.weight || outfit.gsm || '350 GSM',
                 hardware: outfit.hardware
             };
         });
@@ -302,7 +360,7 @@ async function generateOutfits(keywords, themeName) {
 
 // Fallback outfit generator (used if API fails)
 function generateFallbackOutfits(keywords, themeName) {
-    const words = keywords.toLowerCase();
+    const aesthetic = detectAesthetic(keywords);
     const outfits = [];
 
     const silhouettes = [
@@ -316,7 +374,7 @@ function generateFallbackOutfits(keywords, themeName) {
 
     let colors, fabrics, gsms, hardware;
 
-    if (words.includes('gothic')) {
+    if (aesthetic === 'gothic') {
         colors = [
             { name: 'Midnight Black', hex: '#0a0a0a', tcx: '19-0303 TCX' },
             { name: 'Blood Burgundy', hex: '#7f1d1d', tcx: '19-1525 TCX' },
@@ -328,7 +386,7 @@ function generateFallbackOutfits(keywords, themeName) {
         fabrics = ['Heavy Velvet', 'Silk Taffeta', 'Brocade Jacquard', 'Lace Overlay', 'Leather with Suede Backing', 'Structured Organza'];
         gsms = ['420 GSM', '280 GSM', '380 GSM', '180 GSM', '650 GSM', '220 GSM'];
         hardware = ['Ornate Silver Closures', 'Victorian-style Buttons', 'Corset Boning', 'Decorative Chains', 'Gothic Cross Details', 'Filigree Clasps'];
-    } else if (words.includes('cyber') || words.includes('tech') || words.includes('digital')) {
+    } else if (aesthetic === 'cyber') {
         colors = [
             { name: 'Neon Cyan', hex: '#00ffff', tcx: '16-4535 TCX' },
             { name: 'Deep Black', hex: '#0a0a0a', tcx: '19-0303 TCX' },
@@ -340,7 +398,7 @@ function generateFallbackOutfits(keywords, themeName) {
         fabrics = ['Gore-Tex Nylon', 'Ripstop Polyester', 'Technical Mesh', 'Iridescent Coating', 'Waterproof Membrane', 'Reflective Fabric'];
         gsms = ['320 GSM', '280 GSM', '200 GSM', '350 GSM', '300 GSM', '290 GSM'];
         hardware = ['YKK AquaGuard Zippers', '3M Reflective Tape', 'LED Strip Integration', 'Waterproof Snaps', 'Adjustable Tech Straps', 'RFID Blocking Pockets'];
-    } else if (words.includes('arctic') || words.includes('ice')) {
+    } else if (aesthetic === 'arctic') {
         colors = [
             { name: 'Pure White', hex: '#ffffff', tcx: '11-0601 TCX' },
             { name: 'Ice Blue', hex: '#dbeafe', tcx: '12-4306 TCX' },
@@ -399,7 +457,7 @@ function renderOutfits() {
             <div class="mb-4">
                 <div class="flex justify-between items-center mb-2">
                     <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Dress Name</span>
-                    <button class="regen-name-btn text-[9px] text-zinc-500 hover:text-white mono" data-index="${index}">🔄 Regen</button>
+                    <button class="regen-name-btn text-[9px] text-zinc-500 hover:text-yellow-400 mono" data-index="${index}">↻</button>
                 </div>
                 <input 
                     type="text" 
@@ -413,7 +471,7 @@ function renderOutfits() {
             <div class="mb-4">
                 <div class="flex justify-between items-center mb-2">
                     <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Pantone TCX</span>
-                    <button class="regen-color-btn text-[9px] text-zinc-500 hover:text-white mono" data-index="${index}">🔄 Regen</button>
+                    <button class="regen-color-btn text-[9px] text-zinc-500 hover:text-yellow-400 mono" data-index="${index}">↻</button>
                 </div>
                 <div class="color-swatch h-24 border border-zinc-800 mb-2" style="background-color: ${outfit.color.hex};"></div>
                 <input 
@@ -442,7 +500,7 @@ function renderOutfits() {
             <div class="mb-6 pb-6 border-b border-zinc-800">
                 <div class="flex justify-between items-center mb-2">
                     <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Silhouette</span>
-                    <button class="regen-silhouette-btn text-[9px] text-zinc-500 hover:text-white mono" data-index="${index}">🔄 Regen</button>
+                    <button class="regen-silhouette-btn text-[9px] text-zinc-500 hover:text-yellow-400 mono" data-index="${index}">↻</button>
                 </div>
                 <textarea 
                     class="silhouette w-full bg-black border border-zinc-700 px-3 py-2 text-xs text-zinc-400 leading-relaxed focus:outline-none focus:border-zinc-600 resize-none" 
@@ -456,7 +514,7 @@ function renderOutfits() {
                 <div>
                     <div class="flex justify-between items-center mb-1">
                         <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Fabric & GSM</span>
-                        <button class="regen-fabric-btn text-[9px] text-zinc-500 hover:text-white mono" data-index="${index}">🔄 Regen</button>
+                        <button class="regen-fabric-btn text-[9px] text-zinc-500 hover:text-yellow-400 mono" data-index="${index}">↻</button>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <input 
@@ -476,7 +534,7 @@ function renderOutfits() {
                 <div>
                     <div class="flex justify-between items-center mb-1">
                         <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Hardware & Closures</span>
-                        <button class="regen-hardware-btn text-[9px] text-zinc-500 hover:text-white mono" data-index="${index}">🔄 Regen</button>
+                        <button class="regen-hardware-btn text-[9px] text-zinc-500 hover:text-yellow-400 mono" data-index="${index}">↻</button>
                     </div>
                     <input 
                         type="text" 
@@ -488,8 +546,8 @@ function renderOutfits() {
             </div>
             
             <!-- View Design Prompt Button -->
-            <button class="generate-prompt-btn w-full bg-white text-black hover:bg-zinc-200 px-4 py-4 text-xs font-bold tracking-widest transition uppercase" data-index="${index}">
-                ✨ View Design Prompt
+            <button class="generate-prompt-btn w-full bg-yellow-400 text-black hover:bg-yellow-300 px-4 py-4 text-xs font-bold tracking-widest transition uppercase" data-index="${index}">
+                Sketch Prompts
             </button>
         `;
 
@@ -498,14 +556,6 @@ function renderOutfits() {
 
     // Add input listeners to update collection data
     addInputListeners();
-
-    // Add generate prompt button listeners
-    document.querySelectorAll('.generate-prompt-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const index = parseInt(btn.dataset.index);
-            generateSketchPrompt(index);
-        });
-    });
 
     // Add generate prompt button listeners
     document.querySelectorAll('.generate-prompt-btn').forEach(btn => {
@@ -623,64 +673,71 @@ function addInputListeners() {
     });
 }
 
+// Shared helper — calls /api/regenerate-field and handles loading state on the button
+async function callRegenAPI(field, index, btn) {
+    const original = btn.textContent;
+    btn.textContent = '—';
+    btn.disabled = true;
+
+    try {
+        const response = await fetch('/api/regenerate-field', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                field,
+                keywords: keywordInput.value.trim(),
+                themeName: currentCollection.themeName,
+                currentOutfit: currentCollection.outfits[index]
+            })
+        });
+
+        if (!response.ok) throw new Error('API error');
+        return await response.json();
+
+    } catch {
+        return null; // caller falls back to local logic
+    } finally {
+        btn.textContent = original;
+        btn.disabled = false;
+    }
+}
+
 // Individual regeneration functions
-function regenerateDressName(index) {
-    const theme = themeNameInput.value;
-    const newName = generateDressName(index, theme);
-
-    currentCollection.outfits[index].name = newName;
-
+async function regenerateDressName(index) {
     const card = document.querySelectorAll('.technical-card')[index];
+    const btn = card.querySelector('.regen-name-btn');
     const nameInput = card.querySelector('.dress-name');
+
+    const data = await callRegenAPI('name', index, btn);
+
+    const newName = data?.name || generateDressName(index, currentCollection.themeName);
+    currentCollection.outfits[index].name = newName;
     nameInput.value = newName;
 }
 
-function regenerateColor(index) {
-    const keywords = keywordInput.value.toLowerCase();
-    let colors;
+async function regenerateColor(index) {
+    const card = document.querySelectorAll('.technical-card')[index];
+    const btn = card.querySelector('.regen-color-btn');
 
-    if (keywords.includes('gothic')) {
-        colors = [
-            { name: 'Midnight Black', hex: '#0a0a0a', tcx: '19-0303 TCX' },
-            { name: 'Blood Burgundy', hex: '#7f1d1d', tcx: '19-1525 TCX' },
-            { name: 'Bruise Purple', hex: '#581c87', tcx: '19-3540 TCX' },
-            { name: 'Tarnished Silver', hex: '#71717a', tcx: '17-4405 TCX' },
-            { name: 'Bone White', hex: '#e7e5e4', tcx: '11-0602 TCX' },
-            { name: 'Shadow Gray', hex: '#27272a', tcx: '19-0201 TCX' }
-        ];
-    } else if (keywords.includes('cyber') || keywords.includes('tech') || keywords.includes('digital')) {
-        colors = [
-            { name: 'Neon Cyan', hex: '#00ffff', tcx: '16-4535 TCX' },
-            { name: 'Deep Black', hex: '#0a0a0a', tcx: '19-0303 TCX' },
-            { name: 'Electric Purple', hex: '#a855f7', tcx: '18-3838 TCX' },
-            { name: 'Chrome Silver', hex: '#c0c0c0', tcx: '14-4102 TCX' },
-            { name: 'Acid Green', hex: '#10b981', tcx: '15-5534 TCX' },
-            { name: 'Storm Gray', hex: '#4a5568', tcx: '17-3914 TCX' }
-        ];
-    } else if (keywords.includes('arctic') || keywords.includes('ice')) {
-        colors = [
-            { name: 'Pure White', hex: '#ffffff', tcx: '11-0601 TCX' },
-            { name: 'Ice Blue', hex: '#dbeafe', tcx: '12-4306 TCX' },
-            { name: 'Fog Gray', hex: '#d1d5db', tcx: '14-4102 TCX' },
-            { name: 'Snow White', hex: '#f8fafc', tcx: '11-0602 TCX' },
-            { name: 'Frost Silver', hex: '#e5e7eb', tcx: '12-4306 TCX' },
-            { name: 'Glacier Blue', hex: '#bfdbfe', tcx: '13-4308 TCX' }
-        ];
+    const data = await callRegenAPI('color', index, btn);
+
+    let newColor;
+    if (data?.name && data?.hex && data?.tcx) {
+        newColor = { name: data.name, hex: data.hex, tcx: data.tcx };
     } else {
-        colors = [
+        // local fallback
+        const fallbackColors = [
             { name: 'Midnight Black', hex: '#0a0a0a', tcx: '19-0303 TCX' },
-            { name: 'Pearl White', hex: '#f5f5f5', tcx: '11-0601 TCX' },
+            { name: 'Deep Charcoal', hex: '#27272a', tcx: '19-0201 TCX' },
             { name: 'Stone Gray', hex: '#52525b', tcx: '17-3914 TCX' },
+            { name: 'Pearl White', hex: '#f5f5f5', tcx: '11-0601 TCX' },
             { name: 'Deep Navy', hex: '#1e3a8a', tcx: '19-4028 TCX' },
-            { name: 'Earth Brown', hex: '#78350f', tcx: '18-1048 TCX' },
-            { name: 'Slate Blue', hex: '#475569', tcx: '18-4215 TCX' }
+            { name: 'Earth Brown', hex: '#78350f', tcx: '18-1048 TCX' }
         ];
+        newColor = fallbackColors[Math.floor(Math.random() * fallbackColors.length)];
     }
 
-    const newColor = colors[Math.floor(Math.random() * colors.length)];
     currentCollection.outfits[index].color = newColor;
-
-    const card = document.querySelectorAll('.technical-card')[index];
     const swatch = card.querySelector('.color-swatch');
     const colorNameInput = card.querySelector('.color-name');
     const colorHexInput = card.querySelector('.color-hex');
@@ -692,80 +749,44 @@ function regenerateColor(index) {
     colorTcxInput.value = newColor.tcx;
 }
 
-function regenerateSilhouette(index) {
-    const silhouettes = [
-        'Oversized A-line with ventilation mesh panels and adjustable drawcords at waist',
-        'Tapered fit with articulated construction and reinforced stress points throughout',
-        'Boxy silhouette with dropped shoulders, extended back hem, and side slits',
-        'Fluid drape with asymmetrical hem, hidden side closures, and bias-cut panels',
-        'Structured fit with reinforced shoulder panels, modular pocket system, and internal boning',
-        'Relaxed cut with adjustable cuff elements, convertible collar, and removable belt',
-        'Cocoon silhouette with balloon sleeves and gathered waist detail',
-        'Asymmetric wrap construction with diagonal seaming and adjustable ties',
-        'Architectural fit with geometric paneling and structured shoulders',
-        'Deconstructed layered design with raw edges and exposed seams'
-    ];
-
-    const newSilhouette = silhouettes[Math.floor(Math.random() * silhouettes.length)];
-    currentCollection.outfits[index].silhouette = newSilhouette;
-
+async function regenerateSilhouette(index) {
     const card = document.querySelectorAll('.technical-card')[index];
+    const btn = card.querySelector('.regen-silhouette-btn');
     const silhouetteInput = card.querySelector('.silhouette');
+
+    const data = await callRegenAPI('silhouette', index, btn);
+
+    const newSilhouette = data?.silhouette || 'Deconstructed layered design with raw edges and exposed seams';
+    currentCollection.outfits[index].silhouette = newSilhouette;
     silhouetteInput.value = newSilhouette;
 }
 
-function regenerateFabric(index) {
-    const keywords = keywordInput.value.toLowerCase();
-    let fabrics, gsms;
-
-    if (keywords.includes('gothic')) {
-        fabrics = ['Heavy Velvet', 'Silk Taffeta', 'Brocade Jacquard', 'Lace Overlay', 'Leather with Suede Backing', 'Structured Organza', 'Crushed Velvet', 'Duchess Satin'];
-        gsms = ['420 GSM', '280 GSM', '380 GSM', '180 GSM', '650 GSM', '220 GSM', '450 GSM', '320 GSM'];
-    } else if (keywords.includes('cyber') || keywords.includes('tech') || keywords.includes('digital')) {
-        fabrics = ['Gore-Tex Nylon', 'Ripstop Polyester', 'Technical Mesh', 'Iridescent Coating', 'Waterproof Membrane', 'Reflective Fabric', 'Neoprene', 'Bonded Jersey'];
-        gsms = ['320 GSM', '280 GSM', '200 GSM', '350 GSM', '300 GSM', '290 GSM', '380 GSM', '340 GSM'];
-    } else if (keywords.includes('arctic') || keywords.includes('ice')) {
-        fabrics = ['Merino Wool', 'Down-filled Nylon', 'Cashmere Blend', 'Technical Fleece', 'Insulated Membrane', 'Windproof Cotton', 'Alpaca Wool', 'Thermal Knit'];
-        gsms = ['380 GSM', '420 GSM', '350 GSM', '320 GSM', '400 GSM', '360 GSM', '390 GSM', '410 GSM'];
-    } else {
-        fabrics = ['Premium Cotton', 'Wool Blend', 'Technical Nylon', 'Brushed Twill', 'Structured Canvas', 'Merino Wool', 'Linen Blend', 'Ponte Knit'];
-        gsms = ['320 GSM', '380 GSM', '350 GSM', '340 GSM', '370 GSM', '330 GSM', '360 GSM', '390 GSM'];
-    }
-
-    const randomIndex = Math.floor(Math.random() * fabrics.length);
-    const newFabric = fabrics[randomIndex];
-    const newGsm = gsms[randomIndex];
-
-    currentCollection.outfits[index].fabric = newFabric;
-    currentCollection.outfits[index].gsm = newGsm;
-
+async function regenerateFabric(index) {
     const card = document.querySelectorAll('.technical-card')[index];
+    const btn = card.querySelector('.regen-fabric-btn');
     const fabricInput = card.querySelector('.fabric');
     const gsmInput = card.querySelector('.gsm');
 
+    const data = await callRegenAPI('fabric', index, btn);
+
+    const newFabric = data?.fabric || 'Premium Wool Blend';
+    const newWeight = data?.weight || '350 GSM';
+
+    currentCollection.outfits[index].fabric = newFabric;
+    currentCollection.outfits[index].gsm = newWeight;
     fabricInput.value = newFabric;
-    gsmInput.value = newGsm;
+    gsmInput.value = newWeight;
 }
 
-function regenerateHardware(index) {
-    const keywords = keywordInput.value.toLowerCase();
-    let hardware;
-
-    if (keywords.includes('gothic')) {
-        hardware = ['Ornate Silver Closures', 'Victorian-style Buttons', 'Corset Boning', 'Decorative Chains', 'Gothic Cross Details', 'Filigree Clasps', 'Antique Brass Hooks', 'Cameo Brooches'];
-    } else if (keywords.includes('cyber') || keywords.includes('tech') || keywords.includes('digital')) {
-        hardware = ['YKK AquaGuard Zippers', '3M Reflective Tape', 'LED Strip Integration', 'Waterproof Snaps', 'Adjustable Tech Straps', 'RFID Blocking Pockets', 'Magnetic Closures', 'Carbon Fiber Details'];
-    } else if (keywords.includes('arctic') || keywords.includes('ice')) {
-        hardware = ['Minimal YKK Zippers', 'Hidden Snaps', 'Adjustable Drawcords', 'Concealed Closures', 'Tonal Buttons', 'Invisible Pockets', 'Magnetic Snaps', 'Elastic Toggles'];
-    } else {
-        hardware = ['Metal Buttons', 'YKK Zippers', 'Adjustable Straps', 'Hidden Snaps', 'Concealed Closures', 'Minimal Hardware', 'Horn Buttons', 'Leather Pulls'];
-    }
-
-    const newHardware = hardware[Math.floor(Math.random() * hardware.length)];
-    currentCollection.outfits[index].hardware = newHardware;
-
+async function regenerateHardware(index) {
     const card = document.querySelectorAll('.technical-card')[index];
+    const btn = card.querySelector('.regen-hardware-btn');
     const hardwareInput = card.querySelector('.hardware');
+
+    const data = await callRegenAPI('hardware', index, btn);
+
+    const newHardware = data?.hardware || 'Concealed hook-and-bar closures with tonal stitching';
+    currentCollection.outfits[index].hardware = newHardware;
     hardwareInput.value = newHardware;
 }
 
@@ -833,34 +854,49 @@ REQUIREMENTS:
 - Front and back views side-by-side
 - PURE WHITE BACKGROUND, clean line work`;
 
-    // PROMPT C: 2D Pattern Map (Pattern Mode)
-    const patternPrompt = `PROMPT C: 2D PATTERN MAP
+    // PROMPT C: Pattern Piece Layout
+    const patternPrompt = `PROMPT C: PATTERN PIECE LAYOUT
 
 COLLECTION: ${theme}
 GARMENT: ${outfit.name}
+SILHOUETTE: ${outfit.silhouette}
+FABRIC: ${outfit.fabric}
 
-TECHNICAL SPECIFICATIONS:
-Silhouette: ${outfit.silhouette}
-Fabric: ${outfit.fabric}
-Weight: ${outfit.gsm}
-Hardware: ${outfit.hardware}
+Draw all the flat pattern pieces required to construct this garment. Each piece must be drawn as a clean outlined shape on a PURE WHITE BACKGROUND — no fills, black outlines only. Every piece must be immediately recognizable by its characteristic shape. Pieces must be clearly separated with generous white space between them.
 
-PATTERN PIECES REQUIRED:
-Create a professional 2D pattern cutting diagram showing all pattern pieces needed to construct this garment.
+EACH PIECE AND ITS REQUIRED SHAPE:
 
-PATTERN PIECES TO INCLUDE:
-- Front bodice/panel pattern piece
-- Back bodice/panel pattern piece
-- Sleeve mapping (if applicable)
-- Collar/neckline pattern pieces
-- Pocket layouts and additional construction pieces
+FRONT BODICE
+Shape: Tall panel. Top edge has a smooth inward curve for the neckline. Left edge has a concave armhole curve. Right edge is the straight or slightly curved side seam. Bottom edge is the waist hem — straight or curved depending on silhouette. May include bust dart drawn as a wedge on the side seam or waist.
+Label inside piece: FRONT BODICE — CUT 1 ON FOLD
 
-TECHNICAL MARKINGS:
-- Grain line arrows, notches for matching seams
-- Dart placements, seam allowance indicators (1.5cm)
-- Pattern piece labels (e.g., "FRONT - CUT 1 ON FOLD")
-- Clean black line work on PURE WHITE BACKGROUND
-- Industry-standard pattern map format`;
+BACK BODICE
+Shape: Similar tall panel to the front but the neckline curve is shallower and wider. Armhole curve is slightly different from front. Center back is straight (fold or seam). May include back shoulder dart drawn as a wedge near the shoulder.
+Label inside piece: BACK BODICE — CUT 1 ON FOLD
+
+SLEEVE
+Shape: This is the most distinctive piece. The top edge is a tall, smooth convex dome curve — this is the sleeve cap. The two side edges angle downward and inward from the cap, tapering slightly toward the hem. The bottom edge is straight (hem). The sleeve cap height and curve must be clearly visible so any dressmaker recognises it immediately.
+Label inside piece: SLEEVE — CUT 2
+
+ADDITIONAL PIECES based on silhouette (include only if relevant):
+- COLLAR: small curved strip, outer edge longer than inner edge
+- CUFF: small rectangle with one rounded or shaped edge
+- POCKET: rectangle or shaped panel
+- WAISTBAND: long narrow rectangle
+- FACING: thin curved strip mirroring neckline or hem shape
+Label each with its name and CUT quantity
+
+REQUIRED MARKINGS ON EVERY PIECE:
+- Grain line: a long straight double-headed arrow running through the center of the piece, parallel to the lengthwise grain
+- Notches: small triangular cuts on the seam edge at key matching points (armhole notch on sleeve cap and bodice, waist notch, etc.)
+- Fold line: dashed line along any edge that is placed on the fabric fold
+- All labels in bold uppercase inside the piece
+
+LAYOUT:
+- Arrange pieces in a clean flat grid — bodice panels top row, sleeve center, small pieces bottom row
+- No overlapping, generous spacing between every piece
+- Pure white background, clean black outlines only, no shading or color
+- A trained dressmaker must be able to look at this image and immediately name each piece by its shape alone`;
 
     illustrationText.textContent = illustrationPrompt;
     technicalText.textContent = technicalPrompt;
@@ -990,27 +1026,34 @@ magicBtn.addEventListener('click', async function () {
     const keywords = keywordInput.value.trim();
 
     if (!keywords) {
-        alert('Please enter keywords');
+        showKeywordError();
+        keywordInput.focus();
         return;
     }
+    hideKeywordError();
 
-    magicBtn.textContent = '✨ Generating...';
+    if (currentAbortController) currentAbortController.abort();
+    currentAbortController = new AbortController();
+    const { signal } = currentAbortController;
+
+    magicBtn.textContent = 'Generating...';
     magicBtn.disabled = true;
     showLoading();
 
     try {
-        // Step 1: Theme
+        // Step 1 + 2: Theme name and narrative come from one API call
         setLoadingStep(0);
-        const themeName = generateThemeName(keywords);
-        await new Promise(r => setTimeout(r, 300)); // small pause for UX
-
-        // Step 2: Narrative
-        setLoadingStep(1);
-        const narrative = await generateNarrative(keywords);
+        const narrativeResult = await generateNarrative(keywords, signal);
+        const themeName = narrativeResult.themeName || generateThemeName(keywords);
+        const narrative = {
+            atmosphere: narrativeResult.atmosphere,
+            protagonist: narrativeResult.protagonist,
+            philosophy: narrativeResult.philosophy
+        };
 
         // Step 3: Outfits
         setLoadingStep(2);
-        const outfits = await generateOutfits(keywords, themeName);
+        const outfits = await generateOutfits(keywords, themeName, signal);
 
         // Step 4: Render
         setLoadingStep(3);
@@ -1027,47 +1070,41 @@ magicBtn.addEventListener('click', async function () {
         protagonistInput.value = narrative.protagonist;
         philosophyInput.value = narrative.philosophy;
 
-        // Add listeners for theme and narrative edits
-        themeNameInput.addEventListener('input', (e) => {
-            currentCollection.themeName = e.target.value;
-        });
-
-        atmosphereInput.addEventListener('input', (e) => {
-            currentCollection.narrative.atmosphere = e.target.value;
-        });
-
-        protagonistInput.addEventListener('input', (e) => {
-            currentCollection.narrative.protagonist = e.target.value;
-        });
-
-        philosophyInput.addEventListener('input', (e) => {
-            currentCollection.narrative.philosophy = e.target.value;
-        });
-
         // Render outfits
         renderOutfits();
 
         resultsContainer.classList.remove('hidden');
         exportPdfBtn.classList.remove('hidden');
-        magicBtn.textContent = '✨ Magic Generate';
+        magicBtn.textContent = 'Generate Collection';
         magicBtn.disabled = false;
         hideLoading();
 
         resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (error) {
+        if (error.name === 'AbortError') {
+            hideLoading();
+            magicBtn.textContent = 'Generate Collection';
+            magicBtn.disabled = false;
+            return;
+        }
         console.error('Generation error:', error);
         hideLoading();
-        alert('Failed to generate collection. Using fallback content.');
+        showGenerationError('AI generation unavailable — showing offline content. Try again shortly.');
 
         // Use fallback if API fails
-        const themeName = generateThemeName(keywords);
-        const narrative = generateFallbackNarrative(keywords);
+        const fallbackResult = generateFallbackNarrative(keywords);
+        const themeName = fallbackResult.themeName;
+        const narrative = {
+            atmosphere: fallbackResult.atmosphere,
+            protagonist: fallbackResult.protagonist,
+            philosophy: fallbackResult.philosophy
+        };
         const outfits = generateFallbackOutfits(keywords, themeName);
 
         currentCollection = {
-            themeName: themeName,
-            narrative: narrative,
-            outfits: outfits
+            themeName,
+            narrative,
+            outfits
         };
 
         themeNameInput.value = themeName;
@@ -1079,7 +1116,7 @@ magicBtn.addEventListener('click', async function () {
         resultsContainer.classList.remove('hidden');
         exportPdfBtn.classList.remove('hidden');
 
-        magicBtn.textContent = '✨ Magic Generate';
+        magicBtn.textContent = 'Generate Collection';
         magicBtn.disabled = false;
     }
 });
@@ -1433,7 +1470,7 @@ function generateAndDownloadPDF(exporterName) {
 
         const techPrompt = `Collection: ${theme}  |  Garment: ${outfit.name}  |  Silhouette: ${outfit.silhouette}  |  Fabric: ${outfit.fabric}  |  Weight: ${outfit.gsm}  |  Hardware: ${outfit.hardware}  |  Rendering: Clean black and white technical flat drawing. No croquis or body form. Garment shown flat. Front and back views side-by-side. All seams, topstitching and hardware placement visible. Pure white background.`;
 
-        const patPrompt = `Collection: ${theme}  |  Garment: ${outfit.name}  |  Silhouette: ${outfit.silhouette}  |  Fabric: ${outfit.fabric}  |  Weight: ${outfit.gsm}  |  Hardware: ${outfit.hardware}  |  Rendering: Professional 2D pattern cutting diagram. Front, back, sleeves, collar, pocket pieces shown. Grain line arrows, notches, seam allowance indicators (1.5cm), pattern piece labels (CUT 1 ON FOLD). Pure white background.`;
+        const patPrompt = `Garment: ${outfit.name}  |  Silhouette: ${outfit.silhouette}  |  Fabric: ${outfit.fabric}  |  Draw all flat pattern pieces on pure white background, black outlines only, no fills. FRONT BODICE: tall panel, inward neckline curve at top, concave armhole curve on side, straight side seam, waist hem at bottom, label FRONT BODICE — CUT 1 ON FOLD. BACK BODICE: similar panel, shallower neckline, back armhole, straight center back, label BACK BODICE — CUT 1 ON FOLD. SLEEVE: tall convex dome at top (sleeve cap), sides taper down to straight hem, label SLEEVE — CUT 2. Additional pieces (collar, cuff, pocket, waistband) only if silhouette requires them. Every piece: double-headed grain line arrow through center, triangular notches on seam edges at matching points, dashed fold lines. Bold uppercase labels inside each piece. Clean grid layout, no overlapping. A dressmaker must recognize each piece by shape alone.`;
 
         function promptBlock(label, text, fillRgb) {
             checkPage(18);

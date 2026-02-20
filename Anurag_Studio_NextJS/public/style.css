@@ -1,4 +1,13 @@
-/* HIGH-END DARK-MODE DESIGN SUITE */
+/* ============================================================
+   ANURAG'S DESIGN STUDIO — DESIGN SYSTEM
+   Palette: Black / White / Yellow (#facc15)
+   ============================================================ */
+
+:root {
+    --yellow: #facc15;
+    --yellow-dim: #ca8a04;
+    --yellow-bg: rgba(250, 204, 21, 0.08);
+}
 
 * {
     margin: 0;
@@ -16,7 +25,9 @@ body {
     font-family: 'JetBrains Mono', monospace;
 }
 
-/* INPUT & TEXTAREA */
+/* ============================================================
+   INPUTS & TEXTAREAS
+   ============================================================ */
 input::placeholder,
 textarea::placeholder {
     color: #3f3f46;
@@ -25,36 +36,136 @@ textarea::placeholder {
 input:focus,
 textarea:focus {
     outline: none;
+    border-color: var(--yellow) !important;
 }
 
-/* BUTTONS */
+/* ============================================================
+   BUTTON SYSTEM
+   ============================================================ */
 button {
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
-button:hover {
+/* Primary: white bg → yellow on hover */
+.btn-primary {
+    background: #ffffff;
+    color: #000000;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.75rem 2rem;
+    border: none;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-primary:hover {
+    background: var(--yellow);
+    color: #000000;
     transform: translateY(-1px);
 }
 
-button:active {
+.btn-primary:active {
     transform: translateY(0);
 }
 
-/* TECHNICAL CARDS */
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Ghost: transparent, zinc border → yellow border + text on hover */
+.btn-ghost {
+    background: transparent;
+    color: #71717a;
+    border: 1px solid #3f3f46;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.5rem 1rem;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-ghost:hover {
+    border-color: var(--yellow);
+    color: var(--yellow);
+}
+
+/* Regen: tiny pill for field-level regeneration */
+.btn-regen {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: #52525b;
+    background: transparent;
+    border: none;
+    padding: 0 2px;
+    letter-spacing: 0;
+    transition: color 0.15s ease;
+}
+
+.btn-regen:hover {
+    color: var(--yellow);
+}
+
+.btn-regen:disabled {
+    color: #3f3f46;
+    cursor: not-allowed;
+}
+
+/* Card CTA: yellow bg, black text */
+.btn-card-cta {
+    background: var(--yellow);
+    color: #000000;
+    font-weight: 700;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.75rem 1rem;
+    width: 100%;
+    border: none;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.btn-card-cta:hover {
+    background: var(--yellow-dim);
+    transform: translateY(-1px);
+}
+
+.btn-card-cta:active {
+    transform: translateY(0);
+}
+
+/* ============================================================
+   TECHNICAL CARDS
+   ============================================================ */
 .technical-card {
     background: #18181b;
     border: 1px solid #27272a;
-    transition: all 0.3s ease;
+    transition: border-color 0.3s ease;
 }
 
 .technical-card:hover {
     border-color: #3f3f46;
 }
 
-/* COLOR SWATCH */
+.technical-card {
+    animation: slideIn 0.5s ease-out backwards;
+}
+
+.technical-card:nth-child(1) { animation-delay: 0.1s; }
+.technical-card:nth-child(2) { animation-delay: 0.15s; }
+.technical-card:nth-child(3) { animation-delay: 0.2s; }
+.technical-card:nth-child(4) { animation-delay: 0.25s; }
+.technical-card:nth-child(5) { animation-delay: 0.3s; }
+.technical-card:nth-child(6) { animation-delay: 0.35s; }
+
+/* ============================================================
+   COLOR SWATCH
+   ============================================================ */
 .color-swatch {
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease;
     cursor: pointer;
 }
 
@@ -62,110 +173,63 @@ button:active {
     transform: scale(1.02);
 }
 
-/* ANIMATIONS */
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
 #results {
     animation: fadeIn 0.8s ease-out;
 }
 
-.technical-card {
-    animation: slideIn 0.5s ease-out backwards;
-}
-
-.technical-card:nth-child(1) {
-    animation-delay: 0.1s;
-}
-
-.technical-card:nth-child(2) {
-    animation-delay: 0.15s;
-}
-
-.technical-card:nth-child(3) {
-    animation-delay: 0.2s;
-}
-
-.technical-card:nth-child(4) {
-    animation-delay: 0.25s;
-}
-
-.technical-card:nth-child(5) {
-    animation-delay: 0.3s;
-}
-
-.technical-card:nth-child(6) {
-    animation-delay: 0.35s;
-}
-
 @keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes slideIn {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
-/* MODAL */
+/* ============================================================
+   MODAL
+   ============================================================ */
 #prompt-modal {
     backdrop-filter: blur(8px);
 }
 
-/* VIEW MODE TOGGLE */
+/* ============================================================
+   VIEW MODE TOGGLE (Prompt Modal)
+   ============================================================ */
 .view-toggle {
     background: #27272a;
     border: 1px solid #3f3f46;
     color: #71717a;
-}
-
-.view-toggle.active {
-    background: #ffffff;
-    color: #000000;
-    border-color: #ffffff;
-}
-
-.view-toggle:hover:not(.active) {
-    background: #3f3f46;
-    color: #a1a1aa;
-}
-
-/* SKETCH VIEW MODE BUTTONS */
-.view-mode-btn {
-    background: #27272a;
-    border: 1px solid #3f3f46;
-    color: #71717a;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.4rem 1.25rem;
     transition: all 0.2s ease;
 }
 
-.view-mode-btn.active {
-    background: #52525b;
-    color: #ffffff;
-    border-color: #71717a;
+.view-toggle.active {
+    background: var(--yellow);
+    color: #000000;
+    border-color: var(--yellow);
 }
 
-.view-mode-btn:hover:not(.active) {
-    background: #3f3f46;
-    color: #a1a1aa;
+.view-toggle:hover:not(.active) {
+    border-color: var(--yellow-dim);
+    color: var(--yellow);
 }
 
-/* LOADING OVERLAY */
+/* ============================================================
+   LOADING OVERLAY
+   ============================================================ */
 #loading-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(9,9,11,0.92);
+    background: rgba(9, 9, 11, 0.92);
     backdrop-filter: blur(10px);
     z-index: 9999;
     display: flex;
@@ -183,7 +247,7 @@ button:active {
     width: 64px;
     height: 64px;
     border: 3px solid #27272a;
-    border-top-color: #ffffff;
+    border-top-color: var(--yellow);
     border-radius: 50%;
     animation: spin 0.9s linear infinite;
 }
@@ -210,7 +274,7 @@ button:active {
 }
 
 .loading-step.active {
-    color: #ffffff;
+    color: var(--yellow);
     opacity: 1;
 }
 
@@ -232,17 +296,9 @@ button:active {
     100% { content: ''; }
 }
 
-/* LOADING SPINNER (legacy) */
-.loading-spinner {
-    animation: pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-}
-
-/* KEYWORD TOOLTIP */
+/* ============================================================
+   KEYWORD TOOLTIP
+   ============================================================ */
 .keyword-info-btn {
     display: inline-flex;
     align-items: center;
@@ -266,7 +322,7 @@ button:active {
 
 .keyword-info-btn:hover {
     background: #3f3f46;
-    color: #ffffff;
+    color: var(--yellow);
     border-color: #52525b;
     transform: none;
 }
@@ -309,7 +365,7 @@ button:active {
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: #ffffff;
+    color: var(--yellow);
     margin-bottom: 8px;
 }
 
@@ -324,7 +380,9 @@ button:active {
     color: #a1a1aa;
 }
 
-/* SCROLLBAR */
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
 ::-webkit-scrollbar {
     width: 8px;
 }
@@ -338,11 +396,13 @@ button:active {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #3f3f46;
+    background: var(--yellow-dim);
 }
 
-/* SELECTION */
+/* ============================================================
+   SELECTION
+   ============================================================ */
 ::selection {
-    background: #ffffff;
+    background: var(--yellow);
     color: #000000;
 }

@@ -4,9 +4,6 @@ export default function Document() {
     return (
         <Html lang="en">
             <Head>
-                {/* Tailwind CSS CDN */}
-                <script src="https://cdn.tailwindcss.com" />
-
                 {/* Google Fonts */}
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
