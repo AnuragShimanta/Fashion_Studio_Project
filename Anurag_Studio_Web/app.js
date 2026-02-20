@@ -1093,47 +1093,133 @@ async function generateMoodboard(keywords, themeName) {
 }
 
 function renderMoodboard(mb) {
-    // Quick cards
-    document.getElementById('mb-mood-val').textContent = mb.mood || '—';
-    document.getElementById('mb-season-val').textContent = mb.season || '—';
-    document.getElementById('mb-market-val').textContent = mb.market || '—';
-    document.getElementById('mb-direction-val').textContent = mb.styleDirection || '—';
+    const grid = document.getElementById('moodboard-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
 
-    // Color story strip
-    const colorsEl = document.getElementById('moodboard-colors');
-    const labelsEl = document.getElementById('moodboard-color-labels');
-    colorsEl.innerHTML = '';
-    labelsEl.innerHTML = '';
+    // ── Card 1: Collection Overview ────────────────────────
+    const overviewCard = document.createElement('div');
+    overviewCard.className = 'technical-card';
+    overviewCard.innerHTML = `
+        <div class="color-swatch" style="background:linear-gradient(90deg,var(--accent-rose),var(--accent-violet));"></div>
+        <div class="card-body">
+            <div class="card-number">Mb. 01 / 04</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--text-white);margin-bottom:16px;line-height:1.2;">
+                Collection Overview
+            </div>
+            <div class="card-spec-row">
+                <div class="card-spec">
+                    <span class="card-spec-key">Mood</span>
+                    <div style="font-size:13px;color:var(--text-soft);line-height:1.5;padding-top:4px;">${mb.mood || '—'}</div>
+                </div>
+                <div class="card-spec">
+                    <span class="card-spec-key">Season</span>
+                    <div style="font-size:13px;color:var(--text-soft);padding-top:4px;">${mb.season || '—'}</div>
+                </div>
+                <div class="card-spec">
+                    <span class="card-spec-key">Market</span>
+                    <div style="font-size:13px;color:var(--text-soft);padding-top:4px;">${mb.market || '—'}</div>
+                </div>
+                <div class="card-spec" style="border-bottom:none;">
+                    <span class="card-spec-key">Style Direction</span>
+                    <div style="font-size:13px;color:var(--text-soft);line-height:1.5;padding-top:4px;">${mb.styleDirection || '—'}</div>
+                </div>
+            </div>
+        </div>
+        <div class="card-actions">
+            <span class="mono" style="font-size:8px;letter-spacing:0.15em;color:var(--text-dim);text-transform:uppercase;">Creative Direction</span>
+        </div>
+    `;
+    grid.appendChild(overviewCard);
 
-    if (mb.colorStory && mb.colorStory.length) {
-        mb.colorStory.forEach(c => {
-            const swatch = document.createElement('div');
-            swatch.style.cssText = `flex:1;background-color:${c.hex};title:${c.name};cursor:default;transition:flex 0.3s;`;
-            swatch.title = `${c.name} — ${c.role}`;
-            swatch.addEventListener('mouseenter', () => swatch.style.flex = '2');
-            swatch.addEventListener('mouseleave', () => swatch.style.flex = '1');
-            colorsEl.appendChild(swatch);
+    // ── Card 2: Color Story ────────────────────────────────
+    const colorCard = document.createElement('div');
+    colorCard.className = 'technical-card';
+    const palette = (mb.colorStory || []).map(c => `
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-dim);">
+            <div style="width:28px;height:28px;border-radius:6px;background:${c.hex};flex-shrink:0;box-shadow:0 0 8px ${c.hex}44;"></div>
+            <div style="flex:1;">
+                <div style="font-size:12px;color:var(--text-soft);">${c.name}</div>
+                <div class="mono" style="font-size:9px;color:var(--text-muted);">${c.hex} &nbsp;·&nbsp; ${c.role}</div>
+            </div>
+        </div>
+    `).join('');
+    // Build a combined gradient for the color strip
+    const gradientStops = (mb.colorStory || []).map((c, i, arr) => `${c.hex} ${Math.round(i / (arr.length - 1) * 100)}%`).join(', ');
+    colorCard.innerHTML = `
+        <div class="color-swatch" style="background:linear-gradient(90deg,${gradientStops || 'var(--accent-rose)'});"></div>
+        <div class="card-body">
+            <div class="card-number">Mb. 02 / 04</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--text-white);margin-bottom:16px;line-height:1.2;">
+                Color Story
+            </div>
+            <div>${palette}</div>
+        </div>
+        <div class="card-actions">
+            <span class="mono" style="font-size:8px;letter-spacing:0.15em;color:var(--text-dim);text-transform:uppercase;">Pantone Palette</span>
+        </div>
+    `;
+    grid.appendChild(colorCard);
 
-            const label = document.createElement('div');
-            label.className = 'color-swatch-label';
-            label.innerHTML = `<span class="color-swatch-role">${c.role}</span><span class="color-swatch-name">${c.name}</span>`;
-            labelsEl.appendChild(label);
+    // ── Card 3: Visual References ──────────────────────────
+    const refsCard = document.createElement('div');
+    refsCard.className = 'technical-card';
+    const refItems = (mb.visualReferences || []).map((ref, i) => `
+        <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-dim);">
+            <span class="mono" style="font-size:9px;color:var(--accent-rose);width:20px;flex-shrink:0;padding-top:2px;">0${i + 1}</span>
+            <span style="font-size:13px;color:var(--text-soft);line-height:1.5;">${ref}</span>
+        </div>
+    `).join('');
+    refsCard.innerHTML = `
+        <div class="color-swatch" style="background:linear-gradient(90deg,var(--accent-gold),var(--accent-rose));"></div>
+        <div class="card-body">
+            <div class="card-number">Mb. 03 / 04</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--text-white);margin-bottom:16px;line-height:1.2;">
+                Visual References
+            </div>
+            <div>${refItems}</div>
+        </div>
+        <div class="card-actions">
+            <span class="mono" style="font-size:8px;letter-spacing:0.15em;color:var(--text-dim);text-transform:uppercase;">Inspiration Sources</span>
+        </div>
+    `;
+    grid.appendChild(refsCard);
+
+    // ── Card 4: Moodboard Prompt ───────────────────────────
+    const promptCard = document.createElement('div');
+    promptCard.className = 'technical-card';
+    const shortPrompt = (mb.midjourneyPrompt || '').substring(0, 200) + (mb.midjourneyPrompt?.length > 200 ? '…' : '');
+    promptCard.innerHTML = `
+        <div class="color-swatch" style="background:linear-gradient(90deg,var(--accent-violet),#6366f1);"></div>
+        <div class="card-body">
+            <div class="card-number">Mb. 04 / 04</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--text-white);margin-bottom:16px;line-height:1.2;">
+                Moodboard Prompt
+            </div>
+            <div class="card-spec-row">
+                <div class="card-spec" style="border-bottom:none;">
+                    <span class="card-spec-key">Midjourney / DALL-E Prompt</span>
+                    <p class="mono" style="font-size:10px;color:var(--text-muted);line-height:1.7;margin-top:8px;white-space:pre-wrap;">${shortPrompt}</p>
+                </div>
+            </div>
+        </div>
+        <div class="card-actions">
+            <button class="card-btn card-btn-primary mb-open-prompt-btn" style="width:100%;">✦ Copy Full Prompt</button>
+        </div>
+    `;
+    grid.appendChild(promptCard);
+
+    // Quick-copy from card 4
+    promptCard.querySelector('.mb-open-prompt-btn').addEventListener('click', () => {
+        const text = mb.midjourneyPrompt || '';
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = promptCard.querySelector('.mb-open-prompt-btn');
+            btn.textContent = '✓ Copied!';
+            setTimeout(() => btn.textContent = '✦ Copy Full Prompt', 2000);
         });
-    }
+    });
 
-    // Visual references
-    const refsEl = document.getElementById('moodboard-references');
-    refsEl.innerHTML = '';
-    if (mb.visualReferences && mb.visualReferences.length) {
-        mb.visualReferences.forEach(ref => {
-            const tag = document.createElement('span');
-            tag.className = 'reference-tag';
-            tag.textContent = ref;
-            refsEl.appendChild(tag);
-        });
-    }
-
-    // Populate modal
+    // Populate modal fields
     const promptEl = document.getElementById('moodboard-prompt-text');
     if (promptEl) promptEl.textContent = mb.midjourneyPrompt || '';
 
@@ -1153,6 +1239,7 @@ function renderMoodboard(mb) {
         });
     }
 }
+
 
 // Moodboard modal open/close
 const moodboardModal = document.getElementById('moodboard-modal');

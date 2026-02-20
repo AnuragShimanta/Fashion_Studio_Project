@@ -66,8 +66,7 @@
             <div class="hero-eyebrow">Personal Design Assistant</div>
             <h2 class="hero-title">Create Your <em>Fashion</em><br>Collection</h2>
             <p class="hero-sub">Enter a theme or mood and your assistant will craft a complete collection — narrative,
-                color
-                story, and full outfit specs.</p>
+                color story, and full outfit specs.</p>
         </section>
 
         <!-- Keyword Input -->
@@ -106,7 +105,7 @@
         <!-- ── RESULTS ─────────────────────────────────────── -->
         <div id="results" class="hidden">
 
-            <!-- Theme Name -->
+            <!-- Collection Title -->
             <section style="margin-bottom:48px;">
                 <div class="section-label">Collection Title</div>
                 <input type="text" id="theme-name" placeholder="Collection Name…">
@@ -115,60 +114,7 @@
             <!-- Ornamental Divider -->
             <div class="ornamental-divider"><span>❧</span></div>
 
-            <!-- ── MOODBOARD SECTION ──────────────────────────── -->
-            <section id="moodboard-section" style="margin-bottom:64px;">
-                <div
-                    style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
-                    <div class="section-label" style="margin-bottom:0;flex:1;">Moodboard &amp; Overview</div>
-                    <button id="view-moodboard-prompt-btn" class="card-btn card-btn-primary"
-                        style="padding:9px 20px;font-size:9px;">
-                        ✦ View Moodboard Prompt
-                    </button>
-                </div>
-
-                <!-- Overview Quick Cards -->
-                <div id="moodboard-overview-grid"
-                    style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:28px;">
-                    <div class="moodboard-card">
-                        <span class="moodboard-card-label">Mood</span>
-                        <span class="moodboard-card-value" id="mb-mood-val">—</span>
-                    </div>
-                    <div class="moodboard-card">
-                        <span class="moodboard-card-label">Season</span>
-                        <span class="moodboard-card-value" id="mb-season-val">—</span>
-                    </div>
-                    <div class="moodboard-card">
-                        <span class="moodboard-card-label">Market</span>
-                        <span class="moodboard-card-value" id="mb-market-val">—</span>
-                    </div>
-                    <div class="moodboard-card">
-                        <span class="moodboard-card-label">Style Direction</span>
-                        <span class="moodboard-card-value" id="mb-direction-val">—</span>
-                    </div>
-                </div>
-
-                <!-- Color Story -->
-                <div style="margin-bottom:28px;">
-                    <div class="section-label" style="font-size:8px;margin-bottom:14px;">Color Story</div>
-                    <div id="moodboard-colors"
-                        style="display:flex;gap:0;border-radius:12px;overflow:hidden;height:80px;">
-                        <!-- Injected by JS -->
-                    </div>
-                    <div id="moodboard-color-labels" style="display:flex;gap:0;margin-top:8px;">
-                        <!-- Labels injected by JS -->
-                    </div>
-                </div>
-
-                <!-- Visual References -->
-                <div>
-                    <div class="section-label" style="font-size:8px;margin-bottom:14px;">Visual References</div>
-                    <div id="moodboard-references" style="display:flex;flex-wrap:wrap;gap:8px;">
-                        <!-- Tags injected by JS -->
-                    </div>
-                </div>
-            </section>
-
-
+            <!-- Collection Narrative -->
             <section style="margin-bottom:64px;">
                 <div class="section-label" style="margin-bottom:24px;">Collection Narrative</div>
                 <div class="narrative-container">
@@ -192,6 +138,23 @@
                     </div>
 
                 </div>
+            </section>
+
+            <!-- Ornamental Divider -->
+            <div class="ornamental-divider"><span>❧</span></div>
+
+            <!-- ── MOODBOARD DECK ──────────────────────────────── -->
+            <section id="moodboard-section" style="margin-bottom:64px;">
+                <div
+                    style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
+                    <div class="section-label" style="margin-bottom:0;">Moodboard</div>
+                    <button id="view-moodboard-prompt-btn" class="card-btn card-btn-primary"
+                        style="padding:9px 20px;font-size:9px;">
+                        ✦ View Moodboard Prompt
+                    </button>
+                </div>
+                <!-- Cards injected by renderMoodboard() in app.js — same .technical-card style as garments -->
+                <div id="moodboard-grid"></div>
             </section>
 
             <!-- Ornamental Divider -->
@@ -343,7 +306,6 @@
                     collection.
                 </p>
 
-                <!-- Midjourney Prompt -->
                 <div class="section-label" style="font-size:8px;margin-bottom:12px;">Midjourney Prompt</div>
                 <div class="prompt-box" style="margin-bottom:12px;max-height:220px;overflow-y:auto;">
                     <p id="moodboard-prompt-text" class="mono"
@@ -352,7 +314,6 @@
                 <button id="copy-moodboard-prompt" class="copy-btn" style="margin-bottom:28px;">Copy Midjourney
                     Prompt</button>
 
-                <!-- Quick Stats recap -->
                 <div class="section-label" style="font-size:8px;margin-bottom:12px;">Collection Snapshot</div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
                     <div
@@ -370,7 +331,6 @@
                         <div style="font-size:13px;color:var(--text-soft);" id="mb-modal-season">—</div>
                     </div>
                 </div>
-                <!-- Color mini-palette -->
                 <div id="mb-modal-colors"
                     style="display:flex;gap:6px;border-radius:8px;overflow:hidden;height:28px;margin-top:8px;"></div>
             </div>
@@ -383,7 +343,6 @@
     </div>
 
     <script src="app.js"></script>
-
 
 </body>
 
