@@ -976,8 +976,8 @@ ${isAsymmet ? '• ASYMMETRIC PIECES: NO FOLD edges — cut both left and right 
 ${hasBoning ? '• BONING POSITIONS: Mark with double dotted lines on bodice front and back' : ''}`;
     }
 
-    const patternPrompt = `2D FLAT PATTERN MAP — HELEN JOSEPH-ARMSTRONG METHOD
-Patternmaking for Fashion Design, 5th Ed.
+    const patternPrompt = `2D FLAT PATTERN MAP — PROFESSIONAL INDUSTRY STANDARD
+Sources: Armstrong 5th Ed. · Aldrich Metric 6th Ed. · Bunka Fashion College · Hollen Flat Pattern · ISO 4915 Stitches · BS 3870 Seams
 
 ═══════════════════════════════════════════════
 GARMENT IDENTITY
@@ -987,89 +987,182 @@ Collection: ${theme}
 Silhouette: ${outfit.silhouette}
 Fabric: ${outfit.fabric} (${outfit.gsm})
 Hardware: ${outfit.hardware}
-Grain preference: ${isBias ? 'BIAS CUT — all grain lines at 45° to selvage' : 'STRAIGHT GRAIN — lengthwise grain parallel to selvage'}
+Grain: ${isBias ? 'BIAS CUT — 45 degrees to selvage (Aldrich bias block method)' : 'STRAIGHT GRAIN — warp thread parallel to selvage'}
+Block basis: ${isJacket ? 'Fitted jacket block (Aldrich Ch.7)' : isTrousers ? 'Trouser block with ease (Aldrich Ch.11)' : isSkirt ? 'Straight skirt block (Armstrong Ch.4)' : 'Bodice + skirt block (Armstrong Ch.2-3)'}
 
-CROSS-REFERENCE: The pattern pieces below MUST produce exactly the B&W technical flat for this garment when assembled. Every shape, seam, dart, and panel in the technical flat should correspond to a pattern piece shown here.
+CROSS-REFERENCE: Assembling these pieces MUST produce the EXACT same garment as the B&W technical flat and color croquis. Every seam, dart, and panel maps 1:1 to the design.
 
 ═══════════════════════════════════════════════
-REQUIRED PATTERN PIECES FOR THIS GARMENT
+PATTERN PIECES — THIS SPECIFIC GARMENT
 ═══════════════════════════════════════════════
 ${piecesList}
 
 ═══════════════════════════════════════════════
-DART MANIPULATION & SHAPING (Armstrong Method)
+DART MANIPULATION (Armstrong + Hollen Methods)
 ═══════════════════════════════════════════════
 ${dartNotes}
 
+PIVOT METHOD (Hollen): Show pivot point (dot) at apex, pivot arc as dashed curve, original dart legs as thin ghost lines, new dart as solid lines.
+SLASH METHOD (Armstrong): Show slash lines in red dashed, spread amount in cm labeled at each slash.
+
 ═══════════════════════════════════════════════
-CONSTRUCTION-SPECIFIC NOTES
+CONSTRUCTION NOTES (ISO 4915 + BS 3870 + Vogue)
 ═══════════════════════════════════════════════
 ${constructionNotes}
 
+STITCH TYPE CODES (ISO 4915 — label on seam lines):
+  ISO 301 = Lockstitch — standard seams
+  ISO 401 = Chainstitch — waistbands, heavy seams
+  ISO 504 = Overlock — seam finishing, raw edges
+  ISO 406 = Flatlock — activewear, flat felled seams
+
+SEAM TYPE CODES (BS 3870 — label at seam junctions):
+  SSa = Plain seam — standard construction
+  FSa = French seam — sheer or lightweight fabrics
+  LSa = Flat felled seam — denim, outerwear
+  SSae = Hong Kong finish — unlined tailoring edges
+${isJacket ? '  SSan = Padded seam — tailored chest construction\n  LSb = Welt seam — topstitched outerwear' : ''}
+
 ═══════════════════════════════════════════════
-GRAIN LINES (Armstrong Convention — MANDATORY)
+EASE ALLOWANCES (Aldrich Metric System — label on pieces)
 ═══════════════════════════════════════════════
-Every piece MUST show:
-• Double-headed arrow (↕) = ${isBias ? 'BIAS (45° to selvage)' : 'STRAIGHT GRAIN (parallel to selvage)'}
-• CF and CB lines labeled on body pieces
-• FOLD LINE: — · — · — (blue dash-dot) where cut on fold
-• Grain label written along arrow
+${isJacket ? `Jacket block ease (Aldrich standard):
+  Bust ease: 10-13cm | Waist ease: 6-8cm | Hip ease: 8-10cm
+  Armhole ease: 3cm | Sleeve head ease: 3.5-4cm (2-piece sleeve)
+  Note ease amount at each relevant seam with: "ease: Xcm"` :
+            isTrousers ? `Trouser block ease (Aldrich standard):
+  Waist ease: 2-3cm | Hip ease: 4-6cm (fashion) / 6-8cm (classic)
+  Crotch depth: body measurement + 2.5cm
+  Knee ease: 3-4cm | Hem ease: 2-3cm
+  Note ease at waist, hip, and knee level on the pattern piece` :
+                isSkirt ? `Skirt block ease (Aldrich standard):
+  Waist ease: 1.5-2cm | Hip ease: 4-6cm
+  Note ease at waist seam: "ease: 2cm" and at hip: "ease: 5cm"` :
+                    `Dress block ease (Armstrong standard):
+  Bust: 5-8cm | Waist: 3-5cm | Hip: 5-8cm | Armhole: 2-3cm
+  Note ease on relevant seam line of each piece`}
+
+═══════════════════════════════════════════════
+DIMENSION CALLOUTS (Bunka Fashion College System)
+═══════════════════════════════════════════════
+On EACH pattern piece, draw dimension callouts:
+  Width arrow (horizontal, double-headed): widest point, value in cm
+  Length arrow (vertical, double-headed): top to hem, value in cm
+  Dart width at base: small horizontal arrow, value in cm
+  SA edge: annotated "SA 1.5cm" on at least 2 sides
+  Hem depth: annotated "HEM 4cm" at bottom fold line
+Style: Bunka format — dimension lines with solid arrowheads, measurement value in a small box on the line
+
+═══════════════════════════════════════════════
+GRAIN LINES (Armstrong Convention — MANDATORY on every piece)
+═══════════════════════════════════════════════
+  Double-headed arrow = ${isBias ? 'BIAS (45 degrees) — diagonal grain line on every piece' : 'STRAIGHT GRAIN (lengthwise, parallel to selvage) — vertical on every piece'}
+  CF (Center Front): thin vertical dashed line on front pieces
+  CB (Center Back): thin vertical dashed line on back pieces
+  FOLD LINE: dash-dot (blue) where piece is cut on fold
+  Label "STRAIGHT GRAIN" or "BIAS" written along arrow shaft
 
 ═══════════════════════════════════════════════
 SEAM ALLOWANCES (Industry Standard)
 ═══════════════════════════════════════════════
-• All seams: 1.5 cm (5/8") — thin outer dashed line
-• Hem: 4 cm turn-up (or 2cm if curved/flared)
-• NO seam allowance on fold edges
-• Write "SA 1.5cm" on at least 2 sides per piece
+  All seams: 1.5cm — outer dashed line parallel to edge
+  Hem: 4cm turn-up (2cm if circular/flared hem)
+  Zip opening edge: no SA, labeled "ZIP EDGE — NO SA"
+  Fold edges: no SA, fold line symbol only
+  SA labeled: minimum 2 sides per piece
 
 ═══════════════════════════════════════════════
-NOTCHES & DRILL HOLES (Armstrong Marking System)
+NOTCHES + DRILL HOLES (Armstrong + Bunka Combined)
 ═══════════════════════════════════════════════
-• SINGLE NOTCH (▷) = front seams
-• DOUBLE NOTCH (▷▷) = back seams
-• Match notches: bodice side to skirt side, sleeve cap to armscye
-• DRILL HOLES (○) = dart points, pocket placement, button/snap positions for: ${outfit.hardware}
-• Balance marks at waist, hip, shoulder joins
+  SINGLE NOTCH (triangel pointing out) = FRONT seams
+  DOUBLE NOTCH = BACK seams
+  TRIPLE NOTCH = Sleeve back cap only (Bunka convention)
+  Notch depth: 0.6cm, within SA zone, pointing outward
+  Matching pairs: sleeve cap to armscye, bodice side to skirt side, yoke to shoulder
+  DRILL HOLES (6mm open circle): dart points, pocket placement, button positions, zip end, ${outfit.hardware} attachments
+  BALANCE MARKS: short perpendicular tick at waist, hip, side seam joins
 
 ═══════════════════════════════════════════════
-PATTERN LABELS (inside each piece)
+PATTERN PIECE LABELS (Bunka 3-line format)
 ═══════════════════════════════════════════════
-Format: PIECE NAME / CUT # / FABRIC
-Examples for this garment:
-${isJacket ? `  FRONT BODY / CUT 2 / SELF
-  BACK BODY / CUT 1 ON FOLD / SELF
-  UNDER COLLAR / CUT 2 / INTERFACING` :
-            isTrousers ? `  FRONT TROUSER / CUT 2 / SELF
-  BACK TROUSER / CUT 2 / SELF
-  WAISTBAND / CUT 2 / SELF` :
-                isSkirt ? `  FRONT SKIRT / CUT 1 ON FOLD / SELF
-  BACK SKIRT / CUT 2 / SELF
-  WAISTBAND / CUT 2 / SELF` :
-                    `  FRONT BODICE / CUT 1 ON FOLD / SELF
-  BACK BODICE / CUT 2 / SELF
-  FRONT SKIRT / CUT 1 ON FOLD / SELF`}
+Each piece labeled inside with 3 lines:
+  Line 1: PIECE NAME (bold uppercase)
+  Line 2: CUT x[number] / [FABRIC TYPE]
+  Line 3: UK 12 / EU 40 / US 8
+
+${isJacket ? `Examples:
+  FRONT BODY
+  CUT x2 / SELF + CHEST CANVAS
+  UK 12 / EU 40
+
+  UNDER COLLAR
+  CUT x2 / HAIRCANVAS (diagonal grain 45deg)
+  UK 12 / EU 40` :
+            isTrousers ? `Examples:
+  FRONT TROUSER
+  CUT x2 / SELF
+  UK 12 / EU 40
+
+  WAISTBAND
+  CUT x2 / SELF + STIFFENING INTERFACING
+  CUT ON FOLD` :
+                isSkirt ? `Examples:
+  FRONT SKIRT
+  CUT x1 ON FOLD / SELF
+  UK 12 / EU 40
+
+  WAISTBAND
+  CUT x2 / SELF + PETERSHAM RIBBON BACKING
+  STRAIGHT GRAIN` :
+                    `Examples:
+  FRONT BODICE
+  CUT x1 ON FOLD / SELF
+  UK 12 / EU 40
+
+  BACK BODICE
+  CUT x2 / SELF — CB SEAM, NO FOLD
+  UK 12 / EU 40`}
 
 ═══════════════════════════════════════════════
-RENDERING REQUIREMENTS
+${isJacket ? `TAILORING DETAILS (Tailoring Classic Guide)
 ═══════════════════════════════════════════════
-• PURE WHITE BACKGROUND — zero shadows, zero fills, zero textures
-• Construction lines: thin black 0.5pt
-• Seam allowance: dashed black 0.75pt
-• Fold lines: blue dash-dot
-• Grain arrows: dark grey
-• Dart lines: solid thin black
-• Notch triangles: solid filled black
-• Drill holes: small open circles ○
-• Layout: pieces arranged across page with clear spacing, largest pieces centered
-• Aesthetic: exact style of Helen Joseph-Armstrong 5th Ed. textbook diagram
-• NO illustration, NO body, NO croquis, NO color fills — flat 2D construction lines ONLY`;
+On FRONT BODY piece:
+  CHEST CANVAS: dashed rectangle from shoulder to button line (inner layer)
+  PAD STITCH AREA: diagonal hatching lines on chest roll and under collar
+  ROLL LINE: dashed curve from top button to notch point on lapel
+  BRIDLE: dotted line from button stand along roll line
+  CHEST PIECE: labeled "CHEST CANVAS / CUT x2 / HAIR CANVAS — DO NOT SEW INTO SEAMS"
+  SLEEVE HEAD: bias-cut strip labeled "SLEEVE HEAD WADDING / CUT x2 / BUMP"
 
+` : ''}═══════════════════════════════════════════════
+LAYOUT + RENDERING RULES
+═══════════════════════════════════════════════
+PAGE LAYOUT (Bunka arrangement):
+  Largest pieces (front body, front skirt) — center-top
+  Corresponding back pieces — directly beside or below front
+  Small pieces (collar, facing, pockets, belt loops) — bottom row
+  All grain lines oriented vertically for consistent read
 
+LINE WEIGHTS (technical drafting standard):
+  Outer silhouette: bold solid black 2pt
+  Interior seams and darts: solid black 0.5pt
+  Seam allowance boundary: dashed black 0.75pt (5mm dash / 2mm gap)
+  Fold line: blue dash-dot 0.75pt
+  Grain line arrow: dark grey 1pt with filled arrowheads
+  Dimension callout lines: light grey 0.3pt
+  Drill holes: open circle 4pt stroke
+  Notch triangles: solid filled black
+
+STYLE + BACKGROUND:
+  PURE WHITE — zero shadows, fills, textures, gradients
+  No illustration, no body form, no mannequin, no ghost figure
+  Style references: Bunka Fashion College textbook + Armstrong 5th Ed. plate
+  Quality level: professional pattern cutting sheet ready for production grading`;
 
     illustrationText.textContent = illustrationPrompt;
     technicalText.textContent = technicalPrompt;
     patternText.textContent = patternPrompt;
+
 
     showIllustrationMode();
     promptModal.classList.remove('hidden');
@@ -1139,7 +1232,7 @@ copyPatternBtn.addEventListener('click', () => {
 });
 
 copyBothBtn.addEventListener('click', () => {
-    const allPrompts = `${illustrationText.textContent}\n\n${'='.repeat(80)}\n\n${technicalText.textContent}\n\n${'='.repeat(80)}\n\n${patternText.textContent}`;
+    const allPrompts = `${illustrationText.textContent} \n\n${'='.repeat(80)} \n\n${technicalText.textContent} \n\n${'='.repeat(80)} \n\n${patternText.textContent} `;
     navigator.clipboard.writeText(allPrompts).then(() => {
         const originalText = copyBothBtn.textContent;
         copyBothBtn.textContent = '✓ All 3 Copied!';
@@ -1330,7 +1423,7 @@ function renderMoodboard(mb) {
     const overviewCard = document.createElement('div');
     overviewCard.className = 'technical-card';
     overviewCard.innerHTML = `
-        <div class="color-swatch" style="background:linear-gradient(90deg,var(--accent-rose),var(--accent-violet));"></div>
+        < div class="color-swatch" style = "background:linear-gradient(90deg,var(--accent-rose),var(--accent-violet));" ></div >
         <div class="card-body">
             <div class="card-number">Mb. 01 / 04</div>
             <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--text-white);margin-bottom:16px;line-height:1.2;">
@@ -1365,18 +1458,18 @@ function renderMoodboard(mb) {
     const colorCard = document.createElement('div');
     colorCard.className = 'technical-card';
     const palette = (mb.colorStory || []).map(c => `
-        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-dim);">
+        < div style = "display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-dim);" >
             <div style="width:28px;height:28px;border-radius:6px;background:${c.hex};flex-shrink:0;box-shadow:0 0 8px ${c.hex}44;"></div>
             <div style="flex:1;">
                 <div style="font-size:12px;color:var(--text-soft);">${c.name}</div>
                 <div class="mono" style="font-size:9px;color:var(--text-muted);">${c.hex} &nbsp;·&nbsp; ${c.role}</div>
             </div>
-        </div>
-    `).join('');
+        </div >
+        `).join('');
     // Build a combined gradient for the color strip
-    const gradientStops = (mb.colorStory || []).map((c, i, arr) => `${c.hex} ${Math.round(i / (arr.length - 1) * 100)}%`).join(', ');
+    const gradientStops = (mb.colorStory || []).map((c, i, arr) => `${c.hex} ${Math.round(i / (arr.length - 1) * 100)}% `).join(', ');
     colorCard.innerHTML = `
-        <div class="color-swatch" style="background:linear-gradient(90deg,${gradientStops || 'var(--accent-rose)'});"></div>
+        < div class="color-swatch" style = "background:linear-gradient(90deg,${gradientStops || 'var(--accent-rose)'});" ></div >
         <div class="card-body">
             <div class="card-number">Mb. 02 / 04</div>
             <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--text-white);margin-bottom:16px;line-height:1.2;">
@@ -1394,13 +1487,13 @@ function renderMoodboard(mb) {
     const refsCard = document.createElement('div');
     refsCard.className = 'technical-card';
     const refItems = (mb.visualReferences || []).map((ref, i) => `
-        <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-dim);">
+        < div style = "display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-dim);" >
             <span class="mono" style="font-size:9px;color:var(--accent-rose);width:20px;flex-shrink:0;padding-top:2px;">0${i + 1}</span>
             <span style="font-size:13px;color:var(--text-soft);line-height:1.5;">${ref}</span>
-        </div>
-    `).join('');
+        </div >
+        `).join('');
     refsCard.innerHTML = `
-        <div class="color-swatch" style="background:linear-gradient(90deg,var(--accent-gold),var(--accent-rose));"></div>
+        < div class="color-swatch" style = "background:linear-gradient(90deg,var(--accent-gold),var(--accent-rose));" ></div >
         <div class="card-body">
             <div class="card-number">Mb. 03 / 04</div>
             <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--text-white);margin-bottom:16px;line-height:1.2;">
@@ -1420,7 +1513,7 @@ function renderMoodboard(mb) {
     // NOTE: Do NOT inject midjourneyPrompt inside a template literal — it may contain backticks
     // that break the innerHTML. Build the shell with innerHTML, then set text via textContent.
     promptCard.innerHTML = `
-        <div class="color-swatch" style="background:linear-gradient(90deg,var(--accent-violet),#6366f1);"></div>
+        < div class="color-swatch" style = "background:linear-gradient(90deg,var(--accent-violet),#6366f1);" ></div >
         <div class="card-body">
             <div class="card-number">Mb. 04 / 04</div>
             <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--text-white);margin-bottom:16px;line-height:1.2;">
@@ -1467,7 +1560,7 @@ function renderMoodboard(mb) {
         modalColors.innerHTML = '';
         mb.colorStory.forEach(c => {
             const dot = document.createElement('div');
-            dot.style.cssText = `flex:1;background:${c.hex};border-radius:4px;`;
+            dot.style.cssText = `flex: 1; background:${c.hex}; border - radius: 4px; `;
             dot.title = c.name;
             modalColors.appendChild(dot);
         });
@@ -1746,7 +1839,7 @@ function generateAndDownloadPDF(exporterName) {
     doc.setFontSize(7);
     setColor(C.midGray);
     const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-    doc.text(`Prepared for: ${exporterName || 'Designer'}   |   ${dateStr}`, pageWidth - margin, 27, { align: 'right' });
+    doc.text(`Prepared for: ${exporterName || 'Designer'}   | ${dateStr} `, pageWidth - margin, 27, { align: 'right' });
 
     yPos = 50;
 
@@ -1762,7 +1855,7 @@ function generateAndDownloadPDF(exporterName) {
     doc.setFontSize(8);
     doc.setFont('helvetica', 'italic');
     setColor(C.midGray);
-    doc.text(`Keywords: ${keywordInput.value.trim()}`, margin, yPos + 5);
+    doc.text(`Keywords: ${keywordInput.value.trim()} `, margin, yPos + 5);
     yPos += 12;
 
     hRule(C.black);
@@ -1777,7 +1870,7 @@ function generateAndDownloadPDF(exporterName) {
         doc.setFontSize(8);
         doc.setFont('helvetica', 'bold');
         setColor(C.darkGray);
-        doc.text(`${numeral}.  ${title.toUpperCase()}`, margin, yPos);
+        doc.text(`${numeral}.  ${title.toUpperCase()} `, margin, yPos);
         yPos += 5;
 
         doc.setFont('helvetica', 'italic');
@@ -1808,7 +1901,7 @@ function generateAndDownloadPDF(exporterName) {
         doc.setFontSize(10);
         doc.setFont('helvetica', 'bold');
         setColor(C.white);
-        doc.text(`OUTFIT ${String(index + 1).padStart(2, '0')}  —  ${outfit.name.toUpperCase()}`, margin + 3, yPos + 4);
+        doc.text(`OUTFIT ${String(index + 1).padStart(2, '0')}  —  ${outfit.name.toUpperCase()} `, margin + 3, yPos + 4);
         setColor(C.black);
         yPos += 16;
 
@@ -1826,7 +1919,7 @@ function generateAndDownloadPDF(exporterName) {
         doc.setFontSize(7.5);
         doc.setFont('helvetica', 'normal');
         setColor(C.midGray);
-        doc.text(`Pantone ${outfit.color.tcx}   ${outfit.color.hex}`, margin + 32, yPos + 10);
+        doc.text(`Pantone ${outfit.color.tcx}   ${outfit.color.hex} `, margin + 32, yPos + 10);
         yPos += 20;
 
         // Silhouette
@@ -1866,11 +1959,11 @@ function generateAndDownloadPDF(exporterName) {
         // --- Design Prompts ---
         const theme = currentCollection.themeName;
 
-        const illPrompt = `Collection: ${theme}  |  Garment: ${outfit.name}  |  Silhouette: ${outfit.silhouette}  |  Color: ${outfit.color.name} (${outfit.color.hex}, Pantone ${outfit.color.tcx})  |  Fabric: ${outfit.fabric} (${outfit.gsm})  |  Hardware: ${outfit.hardware}  |  Rendering: Professional color fashion illustration on a croquis figure. Full body, head-to-toe. Accurate fabric texture and color representation. Pure white background. Industry-standard fashion illustration format.`;
+        const illPrompt = `Collection: ${theme}  | Garment: ${outfit.name}  | Silhouette: ${outfit.silhouette}  | Color: ${outfit.color.name} (${outfit.color.hex}, Pantone ${outfit.color.tcx})  | Fabric: ${outfit.fabric} (${outfit.gsm})  | Hardware: ${outfit.hardware}  | Rendering: Professional color fashion illustration on a croquis figure.Full body, head - to - toe.Accurate fabric texture and color representation.Pure white background.Industry - standard fashion illustration format.`;
 
-        const techPrompt = `Collection: ${theme}  |  Garment: ${outfit.name}  |  Silhouette: ${outfit.silhouette}  |  Fabric: ${outfit.fabric}  |  Weight: ${outfit.gsm}  |  Hardware: ${outfit.hardware}  |  Rendering: Clean black and white technical flat drawing. No croquis or body form. Garment shown flat. Front and back views side-by-side. All seams, topstitching and hardware placement visible. Pure white background.`;
+        const techPrompt = `Collection: ${theme}  | Garment: ${outfit.name}  | Silhouette: ${outfit.silhouette}  | Fabric: ${outfit.fabric}  | Weight: ${outfit.gsm}  | Hardware: ${outfit.hardware}  | Rendering: Clean black and white technical flat drawing.No croquis or body form.Garment shown flat.Front and back views side - by - side.All seams, topstitching and hardware placement visible.Pure white background.`;
 
-        const patPrompt = `Collection: ${theme}  |  Garment: ${outfit.name}  |  Silhouette: ${outfit.silhouette}  |  Fabric: ${outfit.fabric}  |  Weight: ${outfit.gsm}  |  Hardware: ${outfit.hardware}  |  Rendering: Professional 2D pattern cutting diagram. Front, back, sleeves, collar, pocket pieces shown. Grain line arrows, notches, seam allowance indicators (1.5cm), pattern piece labels (CUT 1 ON FOLD). Pure white background.`;
+        const patPrompt = `Collection: ${theme}  | Garment: ${outfit.name}  | Silhouette: ${outfit.silhouette}  | Fabric: ${outfit.fabric}  | Weight: ${outfit.gsm}  | Hardware: ${outfit.hardware}  | Rendering: Professional 2D pattern cutting diagram.Front, back, sleeves, collar, pocket pieces shown.Grain line arrows, notches, seam allowance indicators(1.5cm), pattern piece labels(CUT 1 ON FOLD).Pure white background.`;
 
         function promptBlock(label, text, fillRgb) {
             checkPage(18);
@@ -1914,12 +2007,12 @@ function generateAndDownloadPDF(exporterName) {
         doc.setFontSize(7);
         doc.setFont('helvetica', 'normal');
         setColor(C.midGray);
-        doc.text(`Page ${i} of ${pageCount}`, pageWidth - margin, 289, { align: 'right' });
+        doc.text(`Page ${i} of ${pageCount} `, pageWidth - margin, 289, { align: 'right' });
         doc.text("Anurag's Design Studio  |  Personal Techpack", margin, 289);
     }
 
     // Save
-    const fileName = `${currentCollection.themeName.replace(/\s+/g, '_')}_Techpack.pdf`;
+    const fileName = `${currentCollection.themeName.replace(/\s+/g, '_')} _Techpack.pdf`;
     doc.save(fileName);
 }
 
