@@ -24,14 +24,14 @@ export default function Home() {
 
             {/* Header */}
             <header className="border-b border-zinc-900 bg-zinc-950">
-                <div className="max-w-[1400px] mx-auto px-8 py-6 flex justify-between items-center">
+                <div className="max-w-[1400px] mx-auto px-4 sm:px-8 py-4 sm:py-6 flex justify-between items-center flex-wrap gap-3">
                     <div>
                         <h1 className="text-xl font-black tracking-tight">{"ANURAG'S DESIGN STUDIO"}</h1>
                         <p className="text-[10px] text-zinc-600 mono tracking-widest mt-1">PERSONAL ASSISTANT</p>
                     </div>
                     <button
                         id="export-pdf-btn"
-                        className="hidden bg-white text-black px-8 py-3 text-sm font-bold tracking-wide hover:bg-yellow-400 transition uppercase"
+                        className="hidden bg-white text-black px-6 sm:px-8 py-3 text-sm font-bold tracking-wide hover:bg-yellow-400 transition uppercase"
                     >
                         Export to PDF
                     </button>
@@ -39,10 +39,10 @@ export default function Home() {
             </header>
 
             {/* Main Content */}
-            <main className="max-w-[1400px] mx-auto px-8 py-12">
+            <main className="max-w-[1400px] mx-auto px-4 sm:px-8 py-8 sm:py-12">
 
                 {/* Keyword Input */}
-                <section className="mb-16">
+                <section className="mb-10 sm:mb-16">
                     <label className="block mb-3">
                         <span className="flex items-center gap-0">
                             <span className="text-[10px] text-zinc-500 mono tracking-widest uppercase">Enter Keywords</span>
@@ -59,7 +59,7 @@ export default function Home() {
                             </button>
                         </span>
                     </label>
-                    <div className="flex gap-3">
+                    <div className="flex flex-col sm:flex-row gap-3">
                         <input
                             type="text"
                             id="keyword-input"
@@ -68,7 +68,7 @@ export default function Home() {
                         />
                         <button
                             id="magic-btn"
-                            className="bg-white text-black px-16 py-4 text-sm font-bold tracking-wide hover:bg-yellow-400 transition uppercase"
+                            className="w-full sm:w-auto bg-white text-black px-8 sm:px-16 py-4 text-sm font-bold tracking-wide hover:bg-yellow-400 transition uppercase"
                         >
                             Generate Collection
                         </button>
@@ -79,7 +79,7 @@ export default function Home() {
                 </section>
 
                 {/* Generation error banner */}
-                <div id="generation-error" className="hidden mb-8 border border-amber-800 bg-amber-950 px-5 py-3 flex items-center justify-between">
+                <div id="generation-error" className="hidden mb-8 border border-amber-800 bg-amber-950 px-4 sm:px-5 py-3 flex items-center justify-between">
                     <p className="text-[11px] text-amber-400 mono tracking-wide" id="generation-error-text">
                         AI generation unavailable — showing offline content.
                     </p>
@@ -97,14 +97,14 @@ export default function Home() {
                         <input
                             type="text"
                             id="theme-name"
-                            className="w-full bg-zinc-900 border border-zinc-800 px-5 py-4 text-3xl font-black tracking-tight focus:outline-none focus:border-zinc-700 transition"
+                            className="w-full bg-zinc-900 border border-zinc-800 px-4 sm:px-5 py-4 text-2xl sm:text-3xl font-black tracking-tight focus:outline-none focus:border-zinc-700 transition"
                         />
                     </section>
 
                     {/* Deep Story */}
-                    <section className="mb-16">
+                    <section className="mb-10 sm:mb-16">
                         <h3 className="text-[10px] text-zinc-500 mono tracking-widest uppercase mb-4">Deep Story (400 Words)</h3>
-                        <div className="bg-zinc-900 border border-zinc-800 p-6 space-y-6">
+                        <div className="bg-zinc-900 border border-zinc-800 p-4 sm:p-6 space-y-4 sm:space-y-6">
                             <div>
                                 <label className="block mb-2">
                                     <span className="text-xs font-bold text-zinc-400">I. The Atmosphere</span>
@@ -140,8 +140,8 @@ export default function Home() {
 
                     {/* 6 Technical Cards */}
                     <section>
-                        <h3 className="text-[10px] text-zinc-500 mono tracking-widest uppercase mb-8">6 Technical Cards</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="outfit-grid">
+                        <h3 className="text-[10px] text-zinc-500 mono tracking-widest uppercase mb-6 sm:mb-8">6 Technical Cards</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" id="outfit-grid">
                             {/* Cards generated by app.js */}
                         </div>
                     </section>
@@ -150,24 +150,24 @@ export default function Home() {
             </main>
 
             {/* Prompt Modal */}
-            <div id="prompt-modal" className="hidden fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
-                <div className="bg-zinc-900 border border-zinc-800 p-8 max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-                    <div className="flex justify-between items-center mb-6">
-                        <h3 className="text-lg font-bold">Sketch Prompts</h3>
+            <div id="prompt-modal" className="hidden fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4">
+                <div className="bg-zinc-900 border border-zinc-800 p-5 sm:p-8 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+                    <div className="flex justify-between items-center mb-5 sm:mb-6">
+                        <h3 className="text-base sm:text-lg font-bold">Sketch Prompts</h3>
                         <button id="close-prompt-modal" className="text-zinc-500 hover:text-white text-2xl">&times;</button>
                     </div>
 
                     {/* View Mode Toggle */}
-                    <div className="flex items-center justify-center gap-4 mb-6 pb-6 border-b border-zinc-800">
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-6 pb-6 border-b border-zinc-800">
                         <span className="text-xs text-zinc-500 mono tracking-widest uppercase">View Mode:</span>
-                        <div className="flex gap-2">
-                            <button id="toggle-illustration" className="view-toggle active px-6 py-2 text-xs font-bold tracking-wide transition uppercase">
+                        <div className="flex flex-wrap justify-center gap-2">
+                            <button id="toggle-illustration" className="view-toggle active px-4 sm:px-6 py-2 text-xs font-bold tracking-wide transition uppercase">
                                 Color Flat (Croquis)
                             </button>
-                            <button id="toggle-technical" className="view-toggle px-6 py-2 text-xs font-bold tracking-wide transition uppercase">
+                            <button id="toggle-technical" className="view-toggle px-4 sm:px-6 py-2 text-xs font-bold tracking-wide transition uppercase">
                                 BW Flat
                             </button>
-                            <button id="toggle-pattern" className="view-toggle px-6 py-2 text-xs font-bold tracking-wide transition uppercase">
+                            <button id="toggle-pattern" className="view-toggle px-4 sm:px-6 py-2 text-xs font-bold tracking-wide transition uppercase">
                                 Pattern Map
                             </button>
                         </div>
@@ -176,7 +176,7 @@ export default function Home() {
                     {/* Illustration Prompt */}
                     <div id="illustration-prompt" className="prompt-section">
                         <h4 className="text-xs text-zinc-500 mono tracking-widest uppercase mb-3 text-center">Prompt A: Color Flat (Croquis)</h4>
-                        <div className="bg-black border border-zinc-700 p-6 mb-4">
+                        <div className="bg-black border border-zinc-700 p-4 sm:p-6 mb-4">
                             <p id="illustration-text" className="text-sm text-zinc-300 leading-relaxed mono whitespace-pre-wrap"></p>
                         </div>
                         <button id="copy-illustration" className="w-full bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3 text-xs font-bold tracking-wide transition uppercase mb-6">
@@ -187,7 +187,7 @@ export default function Home() {
                     {/* Technical Prompt */}
                     <div id="technical-prompt" className="prompt-section hidden">
                         <h4 className="text-xs text-zinc-500 mono tracking-widest uppercase mb-3 text-center">Prompt B: Technical B&amp;W Flat</h4>
-                        <div className="bg-black border border-zinc-700 p-6 mb-4">
+                        <div className="bg-black border border-zinc-700 p-4 sm:p-6 mb-4">
                             <p id="technical-text" className="text-sm text-zinc-300 leading-relaxed mono whitespace-pre-wrap"></p>
                         </div>
                         <button id="copy-technical" className="w-full bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3 text-xs font-bold tracking-wide transition uppercase mb-6">
@@ -198,7 +198,7 @@ export default function Home() {
                     {/* Pattern Map Prompt */}
                     <div id="pattern-prompt" className="prompt-section hidden">
                         <h4 className="text-xs text-zinc-500 mono tracking-widest uppercase mb-3 text-center">Prompt C: 2D Pattern Map</h4>
-                        <div className="bg-black border border-zinc-700 p-6 mb-4">
+                        <div className="bg-black border border-zinc-700 p-4 sm:p-6 mb-4">
                             <p id="pattern-text" className="text-sm text-zinc-300 leading-relaxed mono whitespace-pre-wrap"></p>
                         </div>
                         <button id="copy-pattern" className="w-full bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3 text-xs font-bold tracking-wide transition uppercase mb-6">
@@ -206,7 +206,7 @@ export default function Home() {
                         </button>
                     </div>
 
-                    <div className="flex gap-3 pt-4 border-t border-zinc-800">
+                    <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 pt-4 border-t border-zinc-800">
                         <button id="copy-both" className="flex-1 bg-white text-black px-6 py-3 text-sm font-bold tracking-wide hover:bg-yellow-400 transition uppercase">
                             Copy All 3 Prompts
                         </button>
@@ -220,11 +220,11 @@ export default function Home() {
             {/* Export Gate Modal */}
             <div
                 id="export-modal"
-                className="hidden fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50"
+                className="hidden fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
                 style={{ backdropFilter: 'blur(8px)' }}
             >
-                <div className="bg-zinc-950 border border-zinc-800 p-10 max-w-md w-full mx-4">
-                    <div className="mb-8">
+                <div className="bg-zinc-950 border border-zinc-800 p-6 sm:p-10 max-w-md w-full">
+                    <div className="mb-6 sm:mb-8">
                         <p className="text-[10px] text-zinc-600 mono tracking-widest uppercase mb-2">Step 1 of 1</p>
                         <h2 className="text-xl font-black tracking-tight">Download Your Techpack</h2>
                         <p className="text-xs text-zinc-500 mt-2 leading-relaxed">Enter your details to generate and save your PDF. Your information is stored securely.</p>
@@ -282,7 +282,7 @@ export default function Home() {
                         </div>
                     </div>
 
-                    <div className="flex gap-3 mt-8">
+                    <div className="flex gap-3 mt-6 sm:mt-8">
                         <button
                             id="export-submit-btn"
                             className="flex-1 bg-white text-black px-6 py-4 text-xs font-bold tracking-widest uppercase hover:bg-yellow-400 transition"

@@ -451,7 +451,7 @@ function renderOutfits() {
 
     currentCollection.outfits.forEach((outfit, index) => {
         const card = document.createElement('div');
-        card.className = 'technical-card p-6';
+        card.className = 'technical-card p-4 sm:p-6';
         card.innerHTML = `
             <!-- Dress Name (Editable) -->
             <div class="mb-4">
