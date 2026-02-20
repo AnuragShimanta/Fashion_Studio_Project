@@ -752,8 +752,8 @@ function generateSketchPrompt(index) {
     const theme = themeNameInput.value;
     const atmosphere = atmosphereInput.value;
 
-    // PROMPT A: Technical Color Flat with Croquis
-    const illustrationPrompt = `PROMPT A: COLOR FLAT WITH CROQUIS
+    // PROMPT A: Color Flat ON Croquis (fashion figure)
+    const illustrationPrompt = `FASHION ILLUSTRATION — COLOR FLAT WITH CROQUIS
 
 COLLECTION: ${theme}
 GARMENT: ${outfit.name}
@@ -772,17 +772,19 @@ MATERIALS:
 - Hardware: ${outfit.hardware}
 
 RENDERING STYLE:
-Create a professional color fashion illustration for techpack documentation. The garment should be rendered on a stylish fashion figure (croquis) to show fit and drape.
+Draw this garment ON A TALL, ELEGANT FASHION CROQUIS (9-head fashion figure). The figure must be clearly visible — this is NOT a flat technical drawing. Show the full body from head to toe wearing the garment.
 
 REQUIREMENTS:
-- Clean 2D technical layout with full color according to palette
-- Garment shown ON A CROQUIS (fashion figure) to illustrate drape and fit
-- Full body rendering, head to toe
-- Professional fashion illustration style
+- MANDATORY: Draw the garment on a croquis/fashion figure (9-head proportion)
+- Full COLOR illustration — use the exact color palette above
+- Show the garment draped naturally on the body
+- Head-to-toe rendering: face, hair, hands, shoes all visible
+- Professional editorial fashion illustration style
 - Accurate fabric texture and color representation
 - Hardware (${outfit.hardware}) rendered with material precision
-- PURE WHITE BACKGROUND, clean vector-style rendering
-- Industry standard fashion illustration format`;
+- Dynamic, elegant pose (contrapposto preferred)
+- PURE WHITE BACKGROUND, clean editorial rendering
+- Style references: Zara lookbook, Vogue editorial illustration`;
 
     // PROMPT B: B&W Technical Flat (Technical Mode)
     const technicalPrompt = `PROMPT B: TECHNICAL B&W FLAT
@@ -1188,7 +1190,8 @@ function renderMoodboard(mb) {
     // ── Card 4: Moodboard Prompt ───────────────────────────
     const promptCard = document.createElement('div');
     promptCard.className = 'technical-card';
-    const shortPrompt = (mb.midjourneyPrompt || '').substring(0, 200) + (mb.midjourneyPrompt?.length > 200 ? '…' : '');
+    // NOTE: Do NOT inject midjourneyPrompt inside a template literal — it may contain backticks
+    // that break the innerHTML. Build the shell with innerHTML, then set text via textContent.
     promptCard.innerHTML = `
         <div class="color-swatch" style="background:linear-gradient(90deg,var(--accent-violet),#6366f1);"></div>
         <div class="card-body">
@@ -1199,7 +1202,7 @@ function renderMoodboard(mb) {
             <div class="card-spec-row">
                 <div class="card-spec" style="border-bottom:none;">
                     <span class="card-spec-key">Midjourney / DALL-E Prompt</span>
-                    <p class="mono" style="font-size:10px;color:var(--text-muted);line-height:1.7;margin-top:8px;white-space:pre-wrap;">${shortPrompt}</p>
+                    <p class="mono mb-prompt-preview" style="font-size:10px;color:var(--text-muted);line-height:1.7;margin-top:8px;white-space:pre-wrap;"></p>
                 </div>
             </div>
         </div>
@@ -1207,6 +1210,10 @@ function renderMoodboard(mb) {
             <button class="card-btn card-btn-primary mb-open-prompt-btn" style="width:100%;">✦ Copy Full Prompt</button>
         </div>
     `;
+    // Safely set the raw text (avoids backtick / template literal injection crash)
+    const promptPreviewEl = promptCard.querySelector('.mb-prompt-preview');
+    const fullPrompt = mb.midjourneyPrompt || '';
+    promptPreviewEl.textContent = fullPrompt.length > 220 ? fullPrompt.substring(0, 220) + '…' : fullPrompt;
     grid.appendChild(promptCard);
 
     // Quick-copy from card 4
