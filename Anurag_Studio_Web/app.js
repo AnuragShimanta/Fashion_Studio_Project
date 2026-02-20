@@ -811,34 +811,103 @@ REQUIREMENTS:
 - Front and back views side-by-side
 - PURE WHITE BACKGROUND, clean line work`;
 
-    // PROMPT C: 2D Pattern Map (Pattern Mode)
-    const patternPrompt = `PROMPT C: 2D PATTERN MAP
+    // PROMPT C: 2D Pattern Map — Helen Joseph-Armstrong methodology
+    const patternPrompt = `2D FLAT PATTERN MAP — HELEN JOSEPH-ARMSTRONG METHOD
+Patternmaking for Fashion Design (5th Ed.)
 
-COLLECTION: ${theme}
 GARMENT: ${outfit.name}
+COLLECTION: ${theme}
+SILHOUETTE: ${outfit.silhouette}
+FABRIC: ${outfit.fabric} / ${outfit.gsm}
 
-TECHNICAL SPECIFICATIONS:
-Silhouette: ${outfit.silhouette}
-Fabric: ${outfit.fabric}
-Weight: ${outfit.gsm}
-Hardware: ${outfit.hardware}
+═══════════════════════════════════════════════
+SLOPER FOUNDATION & PATTERN PIECES
+═══════════════════════════════════════════════
 
-PATTERN PIECES REQUIRED:
-Create a professional 2D pattern cutting diagram showing all pattern pieces needed to construct this garment.
+Draw ALL pattern pieces flat on a clean white background, arranged neatly with space between each piece. Each piece must be a precise 2D polygon with labeled edges.
 
-PATTERN PIECES TO INCLUDE:
-- Front bodice/panel pattern piece
-- Back bodice/panel pattern piece
-- Sleeve mapping (if applicable)
-- Collar/neckline pattern pieces
-- Pocket layouts and additional construction pieces
+REQUIRED PATTERN PIECES (derive from silhouette):
+• FRONT BODICE — Cut 1 on fold (or Cut 2 if asymmetric)
+• BACK BODICE — Cut 1 on fold (or Cut 2 with CB seam)
+• FRONT SKIRT / FRONT PANEL — label accordingly
+• BACK SKIRT / BACK PANEL — label accordingly
+• SLEEVE — basic set-in sleeve block (1-piece) or as required
+• COLLAR / FACING / YOKE — include if applicable to silhouette
+• POCKET BAG — include if applicable
 
-TECHNICAL MARKINGS:
-- Grain line arrows, notches for matching seams
-- Dart placements, seam allowance indicators (1.5cm)
-- Pattern piece labels (e.g., "FRONT - CUT 1 ON FOLD")
-- Clean black line work on PURE WHITE BACKGROUND
-- Industry-standard pattern map format`;
+═══════════════════════════════════════════════
+DART MANIPULATION (Armstrong Method)
+═══════════════════════════════════════════════
+
+On the FRONT BODICE, show:
+• Bust dart (original position from sloper)
+• If dart has been rotated/transferred — show NEW dart position with dashed pivot arc
+• Dart legs clearly drawn, dart point stopping 1" (2.5cm) from apex (bust point)
+• Dart labeled: "WAIST DART", "SIDE DART", or "FRENCH DART" as appropriate
+• If fullness added via slash-and-spread — show slash lines as dashed red lines, spread amount labeled in cm
+
+On SKIRT/PANTS pieces:
+• Waist darts noted and labeled
+• Ease allowance noted at hip line
+
+═══════════════════════════════════════════════
+GRAIN LINES (Armstrong Convention)
+═══════════════════════════════════════════════
+
+Every pattern piece MUST have:
+• A straight double-headed arrow (↕) indicating LENGTHWISE GRAIN (parallel to selvage)
+• Label: "STRAIGHT GRAIN" or "BIAS" if bias cut
+• CF (Center Front) and CB (Center Back) lines clearly marked
+• FOLD LINE shown as: — · — · — (dash-dot) where piece is cut on fold
+
+═══════════════════════════════════════════════
+SEAM ALLOWANCES
+═══════════════════════════════════════════════
+
+• Standard SA: 1.5 cm (5/8") on all seams — shown as thin outer dashed line
+• Hem allowance: 3–4 cm — labeled separately at hem edge
+• No SA on FOLD edges
+• SA labeled with measurement on at least 2 edges per piece
+
+═══════════════════════════════════════════════
+NOTCHES, DRILL HOLES & MATCHING MARKS
+═══════════════════════════════════════════════
+
+• NOTCHES: Small triangles cut outward from seam line — single notch on front seams, double notch on back seams (Armstrong convention)
+• Match notches between corresponding pieces (e.g., sleeve notch to armscye notch)
+• DRILL HOLES (dot marks): Small circles at dart points, pocket placement, and button positions
+• Balance marks at side seams, shoulder seams, and waist joins
+
+═══════════════════════════════════════════════
+PATTERN PIECE LABELS (on each piece)
+═══════════════════════════════════════════════
+
+Each piece must be clearly labeled inside the shape:
+  [PIECE NAME]
+  CUT [number] — e.g., "CUT 2" or "CUT 1 ON FOLD"
+  [Fabric type if different — e.g., INTERFACING, LINING]
+
+Example labels:
+  FRONT BODICE / CUT 1 ON FOLD / SELF
+  BACK BODICE / CUT 2 / SELF
+  SLEEVE / CUT 2 / SELF
+  FRONT FACING / CUT 2 / INTERFACING
+
+═══════════════════════════════════════════════
+RENDERING STYLE
+═══════════════════════════════════════════════
+
+• PURE WHITE BACKGROUND — no shadows, no textures, no color fills
+• All construction lines: thin black (0.5pt)
+• Seam allowance dashed lines: medium black (0.75pt)
+• Fold lines (dash-dot): blue
+• Grain line arrows: dark grey
+• Dart stitching lines: thin solid
+• Notch triangles: solid black filled
+• Style: professional industry-standard patternmaking diagram, like a page from Armstrong 5th Ed.
+• NO garment illustration — ONLY flat 2D pattern pieces
+• NO body form, NO croquis, NO shading`;
+
 
     illustrationText.textContent = illustrationPrompt;
     technicalText.textContent = technicalPrompt;
