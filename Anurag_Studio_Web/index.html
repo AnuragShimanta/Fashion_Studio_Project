@@ -4,63 +4,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Anurag's Design Studio — Master Auto-Generate</title>
+    <title>Anurag's Design Studio — AI Fashion Collection Generator</title>
+    <meta name="description"
+        content="Generate luxury fashion collections powered by AI. Create narratives, outfit specs, and export professional techpacks.">
 
     <script src="https://cdn.tailwindcss.com"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap"
         rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
 
-    <!-- jsPDF Library for PDF Export -->
+    <!-- jsPDF Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 
-<body class="bg-zinc-950 text-white min-h-screen">
+<body>
 
-    <!-- Loading Overlay -->
+    <!-- ── LOADING OVERLAY ───────────────────────────────── -->
     <div id="loading-overlay" class="hidden">
-        <div class="loading-ring"></div>
-        <div class="loading-steps">
-            <div class="loading-step" id="step-theme">⬡ Building Theme<span class="loading-dots"></span></div>
-            <div class="loading-step" id="step-narrative">⬡ Writing Narrative<span class="loading-dots"></span></div>
-            <div class="loading-step" id="step-outfits">⬡ Designing Outfits<span class="loading-dots"></span></div>
-            <div class="loading-step" id="step-render">⬡ Rendering Cards<span class="loading-dots"></span></div>
+        <div class="loading-ring">
+            <div class="loading-center-dot"></div>
         </div>
-        <p class="text-[10px] text-zinc-600 mono tracking-widest uppercase mt-2">Anurag's AI is working...</p>
+        <div class="loading-steps">
+            <div class="loading-step" id="step-theme">Building Theme<span class="loading-dots"></span></div>
+            <div class="loading-step" id="step-narrative">Writing Narrative<span class="loading-dots"></span></div>
+            <div class="loading-step" id="step-outfits">Designing Outfits<span class="loading-dots"></span></div>
+            <div class="loading-step" id="step-render">Rendering Collection<span class="loading-dots"></span></div>
+        </div>
+        <p class="mono" style="font-size:9px;letter-spacing:0.2em;color:var(--text-dim);text-transform:uppercase;">AI is
+            crafting your collection…</p>
     </div>
 
-    <!-- Header -->
-    <header class="border-b border-zinc-900 bg-zinc-950">
-        <div class="max-w-[1400px] mx-auto px-8 py-6 flex justify-between items-center">
-            <div>
-                <h1 class="text-xl font-black tracking-tight">ANURAG'S DESIGN STUDIO</h1>
-                <p class="text-[10px] text-zinc-600 mono tracking-widest mt-1">PERSONAL ASSISTANT</p>
+    <!-- ── HEADER ─────────────────────────────────────────── -->
+    <header>
+        <div
+            style="max-width:1320px;margin:0 auto;padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:16px;">
+                <div>
+                    <h1
+                        style="font-family:'Inter',sans-serif;font-size:13px;font-weight:900;letter-spacing:0.12em;text-transform:uppercase;color:#f8f8ff;">
+                        <span class="header-logo-mark"></span>ANURAG'S STUDIO
+                    </h1>
+                </div>
+                <div class="studio-badge">AI Fashion Lab</div>
             </div>
-            <button id="export-pdf-btn"
-                class="hidden bg-white text-black px-8 py-3 text-sm font-bold tracking-wide hover:bg-zinc-200 transition uppercase">
-                📄 Export to PDF
+            <button id="export-pdf-btn" class="hidden">
+                ↓ &nbsp;Export Techpack
             </button>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="max-w-[1400px] mx-auto px-8 py-12">
+    <!-- ── MAIN ───────────────────────────────────────────── -->
+    <main style="max-width:1320px;margin:0 auto;padding:0 32px 80px;position:relative;z-index:1;">
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-eyebrow">AI-Powered Collection Generator</div>
+            <h2 class="hero-title">Create Your <em>Fashion</em><br>Collection</h2>
+            <p class="hero-sub">Enter a theme or mood and watch AI craft a complete luxury collection — narrative, color
+                story, and full outfit specs.</p>
+        </section>
 
         <!-- Keyword Input -->
-        <section class="mb-16">
-            <label class="block mb-3">
-                <span class="flex items-center gap-0">
-                    <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Enter Keywords</span>
+        <section style="margin-bottom:80px;">
+            <div class="input-wrapper">
+                <div class="input-label">
+                    Enter Your Theme or Keywords
                     <button class="keyword-info-btn" id="keyword-info" tabindex="-1" type="button"
                         aria-label="Keyword help">
                         i
                         <div class="keyword-tooltip">
-                            <div class="keyword-tooltip-title">What to enter</div>
+                            <div class="keyword-tooltip-title">Theme Ideas</div>
                             <div class="keyword-tooltip-item"><strong>Festival / Occasion</strong> — Eid, Diwali, Holi,
                                 Christmas</div>
                             <div class="keyword-tooltip-item"><strong>Aesthetic / Style</strong> — Gothic, Cyberpunk,
@@ -73,71 +91,63 @@
                                 Brutalist</div>
                         </div>
                     </button>
-                </span>
-            </label>
-            <div class="flex gap-3">
+                </div>
+
                 <input type="text" id="keyword-input"
-                    placeholder="e.g., Gothic Monsoon, Cyberpunk Heritage, Arctic Decay..."
-                    class="flex-1 bg-zinc-900 border border-zinc-800 px-5 py-4 text-sm focus:outline-none focus:border-zinc-700 transition">
-                <button id="magic-btn"
-                    class="bg-white text-black px-16 py-4 text-sm font-bold tracking-wide hover:bg-zinc-200 transition uppercase">
-                    ✨ Magic Generate
+                    placeholder="e.g., Gothic Monsoon, Cyberpunk Heritage, Arctic Bloom…" autocomplete="off">
+
+                <button id="magic-btn" style="margin-top:12px;">
+                    ✦ &nbsp; Generate Collection
                 </button>
             </div>
         </section>
 
-        <!-- Results Container -->
+        <!-- ── RESULTS ─────────────────────────────────────── -->
         <div id="results" class="hidden">
 
-            <!-- Theme Name (Editable) -->
-            <section class="mb-8">
-                <label class="block mb-2">
-                    <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Theme Name</span>
-                </label>
-                <input type="text" id="theme-name"
-                    class="w-full bg-zinc-900 border border-zinc-800 px-5 py-4 text-3xl font-black tracking-tight focus:outline-none focus:border-zinc-700 transition">
+            <!-- Theme Name -->
+            <section style="margin-bottom:48px;">
+                <div class="section-label">Collection Title</div>
+                <input type="text" id="theme-name" placeholder="Collection Name…">
             </section>
 
-            <!-- Deep Story (Editable) -->
-            <section class="mb-16">
-                <h3 class="text-[10px] text-zinc-500 mono tracking-widest uppercase mb-4">Deep Story (400 Words)</h3>
+            <!-- Ornamental Divider -->
+            <div class="ornamental-divider"><span>❧</span></div>
 
-                <div class="bg-zinc-900 border border-zinc-800 p-6 space-y-6">
-                    <!-- Atmosphere -->
-                    <div>
-                        <label class="block mb-2">
-                            <span class="text-xs font-bold text-zinc-400">I. The Atmosphere</span>
-                        </label>
-                        <textarea id="atmosphere" rows="4"
-                            class="w-full bg-black border border-zinc-700 px-4 py-3 text-sm text-zinc-300 leading-relaxed focus:outline-none focus:border-zinc-600 resize-none"></textarea>
+            <!-- Deep Story -->
+            <section style="margin-bottom:64px;">
+                <div class="section-label" style="margin-bottom:24px;">Collection Narrative</div>
+                <div class="narrative-container">
+
+                    <div class="narrative-section">
+                        <span class="narrative-number">— I —</span>
+                        <div class="narrative-section-title">The Atmosphere</div>
+                        <textarea id="atmosphere" rows="5"></textarea>
                     </div>
 
-                    <!-- Protagonist -->
-                    <div>
-                        <label class="block mb-2">
-                            <span class="text-xs font-bold text-zinc-400">II. The Protagonist</span>
-                        </label>
-                        <textarea id="protagonist" rows="4"
-                            class="w-full bg-black border border-zinc-700 px-4 py-3 text-sm text-zinc-300 leading-relaxed focus:outline-none focus:border-zinc-600 resize-none"></textarea>
+                    <div class="narrative-section">
+                        <span class="narrative-number">— II —</span>
+                        <div class="narrative-section-title">The Protagonist</div>
+                        <textarea id="protagonist" rows="5"></textarea>
                     </div>
 
-                    <!-- Philosophy -->
-                    <div>
-                        <label class="block mb-2">
-                            <span class="text-xs font-bold text-zinc-400">III. The Design Philosophy</span>
-                        </label>
-                        <textarea id="philosophy" rows="4"
-                            class="w-full bg-black border border-zinc-700 px-4 py-3 text-sm text-zinc-300 leading-relaxed focus:outline-none focus:border-zinc-600 resize-none"></textarea>
+                    <div class="narrative-section">
+                        <span class="narrative-number">— III —</span>
+                        <div class="narrative-section-title">The Design Philosophy</div>
+                        <textarea id="philosophy" rows="5"></textarea>
                     </div>
+
                 </div>
             </section>
 
-            <!-- 6 Technical Cards -->
-            <section>
-                <h3 class="text-[10px] text-zinc-500 mono tracking-widest uppercase mb-8">6 Technical Cards</h3>
+            <!-- Ornamental Divider -->
+            <div class="ornamental-divider"><span>❧</span></div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="outfit-grid">
-                    <!-- Cards will be generated here -->
+            <!-- Outfit Cards -->
+            <section>
+                <div class="section-label" style="margin-bottom:28px;">6 Technical Garments</div>
+                <div id="outfit-grid">
+                    <!-- Cards injected by app.js -->
                 </div>
             </section>
 
@@ -145,154 +155,117 @@
 
     </main>
 
-    <!-- Prompt Modal -->
-    <div id="prompt-modal" class="hidden fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
-        <div class="bg-zinc-900 border border-zinc-800 p-8 max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center mb-6">
-                <h3 class="text-lg font-bold">Sketch Prompts</h3>
-                <button id="close-prompt-modal" class="text-zinc-500 hover:text-white text-2xl">&times;</button>
+    <!-- ── PROMPT MODAL ───────────────────────────────────── -->
+    <div id="prompt-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <p
+                        style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent-rose);margin-bottom:6px;">
+                        Sketch Prompts</p>
+                    <h3 class="modal-title" id="prompt-modal-garment-name">Garment Name</h3>
+                </div>
+                <button class="modal-close" id="close-prompt-modal">✕</button>
             </div>
 
-            <!-- View Mode Toggle -->
-            <div class="flex items-center justify-center gap-4 mb-6 pb-6 border-b border-zinc-800">
-                <span class="text-xs text-zinc-500 mono tracking-widest uppercase">View Mode:</span>
-                <div class="flex gap-2">
-                    <button id="toggle-illustration"
-                        class="view-toggle active px-6 py-2 text-xs font-bold tracking-wide transition uppercase">
-                        Color Flat (Croquis)
-                    </button>
-                    <button id="toggle-technical"
-                        class="view-toggle px-6 py-2 text-xs font-bold tracking-wide transition uppercase">
-                        BW Flat
-                    </button>
-                    <button id="toggle-pattern"
-                        class="view-toggle px-6 py-2 text-xs font-bold tracking-wide transition uppercase">
-                        Pattern Map
-                    </button>
+            <div class="modal-body">
+                <!-- View Toggle -->
+                <div class="view-toggle-row">
+                    <button id="toggle-illustration" class="view-toggle active">Color Flat</button>
+                    <button id="toggle-technical" class="view-toggle">B&W Flat</button>
+                    <button id="toggle-pattern" class="view-toggle">Pattern Map</button>
+                </div>
+
+                <!-- Illustration -->
+                <div id="illustration-prompt" class="prompt-section">
+                    <p
+                        style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;">
+                        Prompt A — Color Flat (Croquis)</p>
+                    <div class="prompt-box">
+                        <p id="illustration-text"></p>
+                    </div>
+                    <button id="copy-illustration" class="copy-btn">Copy Color Prompt</button>
+                </div>
+
+                <!-- Technical -->
+                <div id="technical-prompt" class="prompt-section hidden">
+                    <p
+                        style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;">
+                        Prompt B — Technical B&W Flat</p>
+                    <div class="prompt-box">
+                        <p id="technical-text"></p>
+                    </div>
+                    <button id="copy-technical" class="copy-btn">Copy B&W Prompt</button>
+                </div>
+
+                <!-- Pattern -->
+                <div id="pattern-prompt" class="prompt-section hidden">
+                    <p
+                        style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;">
+                        Prompt C — 2D Pattern Map</p>
+                    <div class="prompt-box">
+                        <p id="pattern-text"></p>
+                    </div>
+                    <button id="copy-pattern" class="copy-btn">Copy Pattern Prompt</button>
                 </div>
             </div>
 
-            <!-- Illustration Prompt -->
-            <div id="illustration-prompt" class="prompt-section">
-                <h4 class="text-xs text-zinc-500 mono tracking-widest uppercase mb-3 text-center">Prompt A: Color Flat
-                    (Croquis)</h4>
-                <div class="bg-black border border-zinc-700 p-6 mb-4">
-                    <p id="illustration-text" class="text-sm text-zinc-300 leading-relaxed mono whitespace-pre-wrap">
-                    </p>
-                </div>
-                <button id="copy-illustration"
-                    class="w-full bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3 text-xs font-bold tracking-wide transition uppercase mb-6">
-                    Copy Color (Croquis) Prompt
-                </button>
-            </div>
-
-            <!-- Technical Prompt -->
-            <div id="technical-prompt" class="prompt-section hidden">
-                <h4 class="text-xs text-zinc-500 mono tracking-widest uppercase mb-3 text-center">Prompt B: Technical
-                    B&W Flat</h4>
-                <div class="bg-black border border-zinc-700 p-6 mb-4">
-                    <p id="technical-text" class="text-sm text-zinc-300 leading-relaxed mono whitespace-pre-wrap"></p>
-                </div>
-                <button id="copy-technical"
-                    class="w-full bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3 text-xs font-bold tracking-wide transition uppercase mb-6">
-                    Copy B&W Flat Prompt
-                </button>
-            </div>
-
-            <!-- Pattern Map Prompt -->
-            <div id="pattern-prompt" class="prompt-section hidden">
-                <h4 class="text-xs text-zinc-500 mono tracking-widest uppercase mb-3 text-center">Prompt C: 2D Pattern
-                    Map</h4>
-                <div class="bg-black border border-zinc-700 p-6 mb-4">
-                    <p id="pattern-text" class="text-sm text-zinc-300 leading-relaxed mono whitespace-pre-wrap"></p>
-                </div>
-                <button id="copy-pattern"
-                    class="w-full bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3 text-xs font-bold tracking-wide transition uppercase mb-6">
-                    Copy Pattern Prompt
-                </button>
-            </div>
-
-            <div class="flex gap-3 pt-4 border-t border-zinc-800">
-                <button id="copy-both"
-                    class="flex-1 bg-white text-black px-6 py-3 text-sm font-bold tracking-wide hover:bg-zinc-200 transition uppercase">
-                    Copy All 3 Prompts
-                </button>
-                <button id="close-prompt" class="px-6 py-3 text-sm text-zinc-400 hover:text-white transition uppercase">
-                    Dismiss
-                </button>
+            <div class="modal-footer">
+                <button id="copy-both" class="btn-primary">✦ Copy All 3 Prompts</button>
+                <button id="close-prompt" class="btn-ghost">Dismiss</button>
             </div>
         </div>
     </div>
 
-    <!-- Export Gate Modal -->
-    <div id="export-modal" class="hidden fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50"
-        style="backdrop-filter:blur(8px)">
-        <div class="bg-zinc-950 border border-zinc-800 p-10 max-w-md w-full mx-4">
-            <!-- Header -->
-            <div class="mb-8">
-                <p class="text-[10px] text-zinc-600 mono tracking-widest uppercase mb-2">Step 1 of 1</p>
-                <h2 class="text-xl font-black tracking-tight">Download Your Techpack</h2>
-                <p class="text-xs text-zinc-500 mt-2 leading-relaxed">Enter your details to generate and save your PDF.
-                    Your information is stored securely.</p>
+    <!-- ── EXPORT GATE MODAL ──────────────────────────────── -->
+    <div id="export-modal" class="modal-overlay hidden">
+        <div class="modal-box" style="max-width:480px;">
+            <div class="modal-header">
+                <div>
+                    <p
+                        style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">
+                        Almost There</p>
+                    <h3 class="modal-title">Download Your<br>Techpack</h3>
+                </div>
             </div>
 
-            <!-- Form -->
-            <div class="space-y-4" id="export-form">
+            <div class="modal-body">
+                <p style="font-size:13px;color:var(--text-muted);line-height:1.7;margin-bottom:28px;">Enter your details
+                    to generate and save your PDF. Your information is stored securely and never shared.</p>
 
-                <!-- Name -->
-                <div>
-                    <label class="block mb-1">
-                        <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Full Name</span>
-                    </label>
-                    <input type="text" id="export-name" placeholder="Your full name"
-                        class="w-full bg-zinc-900 border border-zinc-800 px-4 py-3 text-sm focus:outline-none focus:border-zinc-600 transition"
-                        autocomplete="name">
-                    <p class="export-field-error text-[10px] text-red-400 mt-1 hidden" id="export-name-error"></p>
+                <div id="export-form">
+
+                    <div class="export-form-field">
+                        <label class="field-label" for="export-name">Full Name</label>
+                        <input type="text" id="export-name" class="field-input" placeholder="Your full name"
+                            autocomplete="name">
+                        <p class="field-error hidden" id="export-name-error"></p>
+                    </div>
+
+                    <div class="export-form-field">
+                        <label class="field-label" for="export-email">Email Address</label>
+                        <input type="email" id="export-email" class="field-input" placeholder="you@example.com"
+                            autocomplete="email">
+                        <p class="field-error hidden" id="export-email-error"></p>
+                    </div>
+
+                    <div class="export-form-field">
+                        <label class="field-label" for="export-phone">Phone Number</label>
+                        <input type="tel" id="export-phone" class="field-input" placeholder="+880 1700 000000"
+                            autocomplete="tel">
+                        <p class="field-error hidden" id="export-phone-error"></p>
+                    </div>
+
+                    <div id="export-global-error" class="global-error-box hidden">
+                        <p class="global-error-text" id="export-global-error-text"></p>
+                    </div>
                 </div>
-
-                <!-- Email -->
-                <div>
-                    <label class="block mb-1">
-                        <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Email Address</span>
-                    </label>
-                    <input type="email" id="export-email" placeholder="you@example.com"
-                        class="w-full bg-zinc-900 border border-zinc-800 px-4 py-3 text-sm focus:outline-none focus:border-zinc-600 transition"
-                        autocomplete="email">
-                    <p class="export-field-error text-[10px] text-red-400 mt-1 hidden" id="export-email-error"></p>
-                </div>
-
-                <!-- Phone -->
-                <div>
-                    <label class="block mb-1">
-                        <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Phone Number</span>
-                    </label>
-                    <input type="tel" id="export-phone" placeholder="+880 1700 000000"
-                        class="w-full bg-zinc-900 border border-zinc-800 px-4 py-3 text-sm focus:outline-none focus:border-zinc-600 transition"
-                        autocomplete="tel">
-                    <p class="export-field-error text-[10px] text-red-400 mt-1 hidden" id="export-phone-error"></p>
-                </div>
-
-                <!-- Global error -->
-                <div id="export-global-error" class="hidden bg-red-950 border border-red-800 px-4 py-3">
-                    <p class="text-xs text-red-400" id="export-global-error-text"></p>
-                </div>
-
             </div>
 
-            <!-- Actions -->
-            <div class="flex gap-3 mt-8">
-                <button id="export-submit-btn"
-                    class="flex-1 bg-white text-black px-6 py-4 text-xs font-bold tracking-widest uppercase hover:bg-zinc-200 transition">
-                    Generate PDF
-                </button>
-                <button id="export-cancel-btn"
-                    class="px-6 py-4 text-xs text-zinc-500 hover:text-white transition uppercase tracking-wide">
-                    Cancel
-                </button>
+            <div class="modal-footer">
+                <button id="export-submit-btn" class="btn-primary">Generate PDF</button>
+                <button id="export-cancel-btn" class="btn-ghost">Cancel</button>
             </div>
-
-            <p class="text-[10px] text-zinc-700 mt-4 text-center mono">Your data is stored securely and never shared.
-            </p>
         </div>
     </div>
 

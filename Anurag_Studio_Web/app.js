@@ -393,104 +393,80 @@ function renderOutfits() {
 
     currentCollection.outfits.forEach((outfit, index) => {
         const card = document.createElement('div');
-        card.className = 'technical-card p-6';
+        card.className = 'technical-card';
         card.innerHTML = `
-            <!-- Dress Name (Editable) -->
-            <div class="mb-4">
-                <div class="flex justify-between items-center mb-2">
-                    <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Dress Name</span>
-                    <button class="regen-name-btn text-[9px] text-zinc-500 hover:text-white mono" data-index="${index}">🔄 Regen</button>
+            <!-- Color Strip -->
+            <div class="color-swatch" style="background:linear-gradient(90deg,${outfit.color.hex},${outfit.color.hex}99);"></div>
+
+            <!-- Card Body -->
+            <div class="card-body">
+                <div class="card-number">No. ${String(index + 1).padStart(2, '0')} / 06</div>
+
+                <!-- Dress Name -->
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+                    <input type="text" class="dress-name" value="${outfit.name}" data-index="${index}"
+                        style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;font-style:italic;color:var(--text-white);background:none;border:none;outline:none;flex:1;line-height:1.2;">
+                    <button class="regen-name-btn" data-index="${index}" title="Regenerate name"
+                        style="font-size:13px;color:var(--text-dim);background:none;border:none;padding:2px 4px;flex-shrink:0;transition:color 0.2s;">↺</button>
                 </div>
-                <input 
-                    type="text" 
-                    class="dress-name w-full bg-black border border-zinc-700 px-3 py-2 text-sm font-bold focus:outline-none focus:border-zinc-600" 
-                    value="${outfit.name}"
-                    data-index="${index}"
-                >
-            </div>
-            
-            <!-- Color Swatch (Editable) -->
-            <div class="mb-4">
-                <div class="flex justify-between items-center mb-2">
-                    <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Pantone TCX</span>
-                    <button class="regen-color-btn text-[9px] text-zinc-500 hover:text-white mono" data-index="${index}">🔄 Regen</button>
-                </div>
-                <div class="color-swatch h-24 border border-zinc-800 mb-2" style="background-color: ${outfit.color.hex};"></div>
-                <input 
-                    type="text" 
-                    class="color-name w-full bg-black border border-zinc-700 px-3 py-2 text-xs mb-1 focus:outline-none focus:border-zinc-600" 
-                    value="${outfit.color.name}"
-                    data-index="${index}"
-                >
-                <div class="grid grid-cols-2 gap-2">
-                    <input 
-                        type="text" 
-                        class="color-hex bg-black border border-zinc-700 px-3 py-2 text-[10px] mono focus:outline-none focus:border-zinc-600" 
-                        value="${outfit.color.hex}"
-                        data-index="${index}"
-                    >
-                    <input 
-                        type="text" 
-                        class="color-tcx bg-black border border-zinc-700 px-3 py-2 text-[10px] mono focus:outline-none focus:border-zinc-600" 
-                        value="${outfit.color.tcx}"
-                        data-index="${index}"
-                    >
-                </div>
-            </div>
-            
-            <!-- Silhouette (Editable) -->
-            <div class="mb-6 pb-6 border-b border-zinc-800">
-                <div class="flex justify-between items-center mb-2">
-                    <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Silhouette</span>
-                    <button class="regen-silhouette-btn text-[9px] text-zinc-500 hover:text-white mono" data-index="${index}">🔄 Regen</button>
-                </div>
-                <textarea 
-                    class="silhouette w-full bg-black border border-zinc-700 px-3 py-2 text-xs text-zinc-400 leading-relaxed focus:outline-none focus:border-zinc-600 resize-none" 
-                    rows="3"
-                    data-index="${index}"
-                >${outfit.silhouette}</textarea>
-            </div>
-            
-            <!-- Technical Specs (Editable) -->
-            <div class="space-y-4 mb-8">
-                <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Fabric & GSM</span>
-                        <button class="regen-fabric-btn text-[9px] text-zinc-500 hover:text-white mono" data-index="${index}">🔄 Regen</button>
+
+                <!-- Color -->
+                <div style="margin-bottom:16px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <span class="mono" style="font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);">Pantone TCX</span>
+                        <button class="regen-color-btn" data-index="${index}" style="font-size:13px;color:var(--text-dim);background:none;border:none;padding:2px 4px;">↺</button>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input 
-                            type="text" 
-                            class="fabric w-full bg-black border border-zinc-700 px-3 py-2 text-xs focus:outline-none focus:border-zinc-600" 
-                            value="${outfit.fabric}"
-                            data-index="${index}"
-                        >
-                        <input 
-                            type="text" 
-                            class="gsm w-full bg-black border border-zinc-700 px-3 py-2 text-xs mono focus:outline-none focus:border-zinc-600" 
-                            value="${outfit.gsm}"
-                            data-index="${index}"
-                        >
+                    <div class="color-pill">
+                        <span class="color-dot" style="background-color:${outfit.color.hex};box-shadow:0 0 8px ${outfit.color.hex}66;"></span>
+                        <input type="text" class="color-name" value="${outfit.color.name}" data-index="${index}"
+                            style="background:none;border:none;outline:none;font-size:11px;color:var(--text-soft);width:130px;">
+                    </div>
+                    <div style="display:flex;gap:6px;margin-top:8px;">
+                        <input type="text" class="color-hex mono" value="${outfit.color.hex}" data-index="${index}"
+                            style="background:rgba(255,255,255,0.03);border:1px solid var(--border-dim);border-radius:4px;padding:4px 8px;font-size:9px;color:var(--text-muted);width:80px;outline:none;">
+                        <input type="text" class="color-tcx mono" value="${outfit.color.tcx}" data-index="${index}"
+                            style="background:rgba(255,255,255,0.03);border:1px solid var(--border-dim);border-radius:4px;padding:4px 8px;font-size:9px;color:var(--text-muted);flex:1;outline:none;">
                     </div>
                 </div>
-                <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <span class="text-[10px] text-zinc-500 mono tracking-widest uppercase">Hardware & Closures</span>
-                        <button class="regen-hardware-btn text-[9px] text-zinc-500 hover:text-white mono" data-index="${index}">🔄 Regen</button>
+
+                <!-- Specs -->
+                <div class="card-spec-row">
+                    <div class="card-spec">
+                        <div style="display:flex;justify-content:space-between;">
+                            <span class="card-spec-key">Silhouette</span>
+                            <button class="regen-silhouette-btn" data-index="${index}" style="font-size:13px;color:var(--text-dim);background:none;border:none;padding:2px 4px;">↺</button>
+                        </div>
+                        <textarea class="silhouette" rows="2" data-index="${index}"
+                            style="width:100%;background:none;border:none;outline:none;font-size:12px;color:var(--text-soft);resize:none;line-height:1.6;">${outfit.silhouette}</textarea>
                     </div>
-                    <input 
-                        type="text" 
-                        class="hardware w-full bg-black border border-zinc-700 px-3 py-2 text-xs focus:outline-none focus:border-zinc-600" 
-                        value="${outfit.hardware}"
-                        data-index="${index}"
-                    >
+                    <div class="card-spec">
+                        <div style="display:flex;justify-content:space-between;">
+                            <span class="card-spec-key">Fabric & GSM</span>
+                            <button class="regen-fabric-btn" data-index="${index}" style="font-size:13px;color:var(--text-dim);background:none;border:none;padding:2px 4px;">↺</button>
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" class="fabric" value="${outfit.fabric}" data-index="${index}"
+                                style="background:none;border:none;outline:none;font-size:12px;color:var(--text-soft);flex:1;">
+                            <input type="text" class="gsm mono" value="${outfit.gsm}" data-index="${index}"
+                                style="background:none;border:none;outline:none;font-size:10px;color:var(--text-muted);width:70px;text-align:right;">
+                        </div>
+                    </div>
+                    <div class="card-spec">
+                        <div style="display:flex;justify-content:space-between;">
+                            <span class="card-spec-key">Hardware</span>
+                            <button class="regen-hardware-btn" data-index="${index}" style="font-size:13px;color:var(--text-dim);background:none;border:none;padding:2px 4px;">↺</button>
+                        </div>
+                        <input type="text" class="hardware" value="${outfit.hardware}" data-index="${index}"
+                            style="background:none;border:none;outline:none;font-size:12px;color:var(--text-soft);width:100%;">
+                    </div>
                 </div>
             </div>
-            
-            <!-- View Design Prompt Button -->
-            <button class="generate-prompt-btn w-full bg-white text-black hover:bg-zinc-200 px-4 py-4 text-xs font-bold tracking-widest transition uppercase" data-index="${index}">
-                ✨ View Design Prompt
-            </button>
+
+            <!-- Card Footer -->
+            <div class="card-actions">
+                <button class="generate-prompt-btn card-btn card-btn-primary" data-index="${index}">✦ Design Prompt</button>
+            </div>
+
         `;
 
         outfitGrid.appendChild(card);
