@@ -1025,11 +1025,15 @@ magicBtn.addEventListener('click', async function () {
 
         resultsContainer.classList.remove('hidden');
         exportPdfBtn.classList.remove('hidden');
-        magicBtn.textContent = '✨ Magic Generate';
+        magicBtn.textContent = '✦  Generate Collection';
         magicBtn.disabled = false;
         hideLoading();
 
         resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        // Step 5: Moodboard (async, non-blocking)
+        generateMoodboard(keywords, themeName);
+
     } catch (error) {
         console.error('Generation error:', error);
         hideLoading();
@@ -1055,8 +1059,144 @@ magicBtn.addEventListener('click', async function () {
         resultsContainer.classList.remove('hidden');
         exportPdfBtn.classList.remove('hidden');
 
-        magicBtn.textContent = '✨ Magic Generate';
+        magicBtn.textContent = '✦  Generate Collection';
         magicBtn.disabled = false;
+    }
+
+});
+
+// ── MOODBOARD GENERATION ─────────────────────────────────────
+
+let currentMoodboard = null;
+
+async function generateMoodboard(keywords, themeName) {
+    const section = document.getElementById('moodboard-section');
+    if (section) section.style.opacity = '0.5';
+
+    try {
+        const res = await fetch('/api/generate-moodboard', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ keywords, themeName })
+        });
+
+        if (!res.ok) throw new Error('API error');
+        const data = await res.json();
+        currentMoodboard = data;
+        renderMoodboard(data);
+    } catch (err) {
+        console.warn('Moodboard generation failed, using fallback', err);
+        // Graceful fallback — leave placeholder dashes
+    } finally {
+        if (section) section.style.opacity = '1';
+    }
+}
+
+function renderMoodboard(mb) {
+    // Quick cards
+    document.getElementById('mb-mood-val').textContent = mb.mood || '—';
+    document.getElementById('mb-season-val').textContent = mb.season || '—';
+    document.getElementById('mb-market-val').textContent = mb.market || '—';
+    document.getElementById('mb-direction-val').textContent = mb.styleDirection || '—';
+
+    // Color story strip
+    const colorsEl = document.getElementById('moodboard-colors');
+    const labelsEl = document.getElementById('moodboard-color-labels');
+    colorsEl.innerHTML = '';
+    labelsEl.innerHTML = '';
+
+    if (mb.colorStory && mb.colorStory.length) {
+        mb.colorStory.forEach(c => {
+            const swatch = document.createElement('div');
+            swatch.style.cssText = `flex:1;background-color:${c.hex};title:${c.name};cursor:default;transition:flex 0.3s;`;
+            swatch.title = `${c.name} — ${c.role}`;
+            swatch.addEventListener('mouseenter', () => swatch.style.flex = '2');
+            swatch.addEventListener('mouseleave', () => swatch.style.flex = '1');
+            colorsEl.appendChild(swatch);
+
+            const label = document.createElement('div');
+            label.className = 'color-swatch-label';
+            label.innerHTML = `<span class="color-swatch-role">${c.role}</span><span class="color-swatch-name">${c.name}</span>`;
+            labelsEl.appendChild(label);
+        });
+    }
+
+    // Visual references
+    const refsEl = document.getElementById('moodboard-references');
+    refsEl.innerHTML = '';
+    if (mb.visualReferences && mb.visualReferences.length) {
+        mb.visualReferences.forEach(ref => {
+            const tag = document.createElement('span');
+            tag.className = 'reference-tag';
+            tag.textContent = ref;
+            refsEl.appendChild(tag);
+        });
+    }
+
+    // Populate modal
+    const promptEl = document.getElementById('moodboard-prompt-text');
+    if (promptEl) promptEl.textContent = mb.midjourneyPrompt || '';
+
+    const modalMood = document.getElementById('mb-modal-mood');
+    const modalSeason = document.getElementById('mb-modal-season');
+    if (modalMood) modalMood.textContent = mb.mood || '—';
+    if (modalSeason) modalSeason.textContent = mb.season || '—';
+
+    const modalColors = document.getElementById('mb-modal-colors');
+    if (modalColors && mb.colorStory) {
+        modalColors.innerHTML = '';
+        mb.colorStory.forEach(c => {
+            const dot = document.createElement('div');
+            dot.style.cssText = `flex:1;background:${c.hex};border-radius:4px;`;
+            dot.title = c.name;
+            modalColors.appendChild(dot);
+        });
+    }
+}
+
+// Moodboard modal open/close
+const moodboardModal = document.getElementById('moodboard-modal');
+const viewMoodboardPromptBtn = document.getElementById('view-moodboard-prompt-btn');
+
+if (viewMoodboardPromptBtn) {
+    viewMoodboardPromptBtn.addEventListener('click', () => {
+        if (!currentMoodboard) {
+            alert('Moodboard is still generating — please wait a moment.');
+            return;
+        }
+        moodboardModal.classList.remove('hidden');
+    });
+}
+
+document.getElementById('close-moodboard-modal')?.addEventListener('click', () => {
+    moodboardModal.classList.add('hidden');
+});
+document.getElementById('close-moodboard-btn')?.addEventListener('click', () => {
+    moodboardModal.classList.add('hidden');
+});
+moodboardModal?.addEventListener('click', (e) => {
+    if (e.target === moodboardModal) moodboardModal.classList.add('hidden');
+});
+
+// Copy moodboard prompt
+document.getElementById('copy-moodboard-prompt')?.addEventListener('click', () => {
+    const text = document.getElementById('moodboard-prompt-text')?.textContent;
+    if (text) {
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById('copy-moodboard-prompt');
+            btn.textContent = '✓ Copied!';
+            setTimeout(() => btn.textContent = 'Copy Midjourney Prompt', 2000);
+        });
+    }
+});
+document.getElementById('copy-moodboard-all')?.addEventListener('click', () => {
+    const text = document.getElementById('moodboard-prompt-text')?.textContent;
+    if (text) {
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById('copy-moodboard-all');
+            btn.textContent = '✓ Copied!';
+            setTimeout(() => btn.textContent = '✦ Copy Full Prompt', 2000);
+        });
     }
 });
 

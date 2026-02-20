@@ -115,7 +115,60 @@
             <!-- Ornamental Divider -->
             <div class="ornamental-divider"><span>❧</span></div>
 
-            <!-- Deep Story -->
+            <!-- ── MOODBOARD SECTION ──────────────────────────── -->
+            <section id="moodboard-section" style="margin-bottom:64px;">
+                <div
+                    style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
+                    <div class="section-label" style="margin-bottom:0;flex:1;">Moodboard &amp; Overview</div>
+                    <button id="view-moodboard-prompt-btn" class="card-btn card-btn-primary"
+                        style="padding:9px 20px;font-size:9px;">
+                        ✦ View Moodboard Prompt
+                    </button>
+                </div>
+
+                <!-- Overview Quick Cards -->
+                <div id="moodboard-overview-grid"
+                    style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:28px;">
+                    <div class="moodboard-card">
+                        <span class="moodboard-card-label">Mood</span>
+                        <span class="moodboard-card-value" id="mb-mood-val">—</span>
+                    </div>
+                    <div class="moodboard-card">
+                        <span class="moodboard-card-label">Season</span>
+                        <span class="moodboard-card-value" id="mb-season-val">—</span>
+                    </div>
+                    <div class="moodboard-card">
+                        <span class="moodboard-card-label">Market</span>
+                        <span class="moodboard-card-value" id="mb-market-val">—</span>
+                    </div>
+                    <div class="moodboard-card">
+                        <span class="moodboard-card-label">Style Direction</span>
+                        <span class="moodboard-card-value" id="mb-direction-val">—</span>
+                    </div>
+                </div>
+
+                <!-- Color Story -->
+                <div style="margin-bottom:28px;">
+                    <div class="section-label" style="font-size:8px;margin-bottom:14px;">Color Story</div>
+                    <div id="moodboard-colors"
+                        style="display:flex;gap:0;border-radius:12px;overflow:hidden;height:80px;">
+                        <!-- Injected by JS -->
+                    </div>
+                    <div id="moodboard-color-labels" style="display:flex;gap:0;margin-top:8px;">
+                        <!-- Labels injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Visual References -->
+                <div>
+                    <div class="section-label" style="font-size:8px;margin-bottom:14px;">Visual References</div>
+                    <div id="moodboard-references" style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <!-- Tags injected by JS -->
+                    </div>
+                </div>
+            </section>
+
+
             <section style="margin-bottom:64px;">
                 <div class="section-label" style="margin-bottom:24px;">Collection Narrative</div>
                 <div class="narrative-container">
@@ -270,7 +323,67 @@
         </div>
     </div>
 
+    <!-- ── MOODBOARD PROMPT MODAL ─────────────────────────── -->
+    <div id="moodboard-modal" class="modal-overlay hidden">
+        <div class="modal-box" style="max-width:720px;">
+            <div class="modal-header">
+                <div>
+                    <p class="mono"
+                        style="font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent-rose);margin-bottom:6px;">
+                        Moodboard Generation</p>
+                    <h3 class="modal-title">Moodboard Prompt</h3>
+                </div>
+                <button class="modal-close" id="close-moodboard-modal">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <p style="font-size:12px;color:var(--text-muted);line-height:1.7;margin-bottom:20px;">
+                    Copy this prompt into <strong style="color:var(--text-soft);">Midjourney</strong> or <strong
+                        style="color:var(--text-soft);">DALL-E</strong> to generate a visual moodboard for your
+                    collection.
+                </p>
+
+                <!-- Midjourney Prompt -->
+                <div class="section-label" style="font-size:8px;margin-bottom:12px;">Midjourney Prompt</div>
+                <div class="prompt-box" style="margin-bottom:12px;max-height:220px;overflow-y:auto;">
+                    <p id="moodboard-prompt-text" class="mono"
+                        style="font-size:11px;line-height:1.8;color:var(--text-soft);white-space:pre-wrap;"></p>
+                </div>
+                <button id="copy-moodboard-prompt" class="copy-btn" style="margin-bottom:28px;">Copy Midjourney
+                    Prompt</button>
+
+                <!-- Quick Stats recap -->
+                <div class="section-label" style="font-size:8px;margin-bottom:12px;">Collection Snapshot</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                    <div
+                        style="background:rgba(255,255,255,0.03);border:1px solid var(--border-dim);border-radius:8px;padding:12px 16px;">
+                        <div class="mono"
+                            style="font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">
+                            Mood</div>
+                        <div style="font-size:13px;color:var(--text-soft);" id="mb-modal-mood">—</div>
+                    </div>
+                    <div
+                        style="background:rgba(255,255,255,0.03);border:1px solid var(--border-dim);border-radius:8px;padding:12px 16px;">
+                        <div class="mono"
+                            style="font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">
+                            Season</div>
+                        <div style="font-size:13px;color:var(--text-soft);" id="mb-modal-season">—</div>
+                    </div>
+                </div>
+                <!-- Color mini-palette -->
+                <div id="mb-modal-colors"
+                    style="display:flex;gap:6px;border-radius:8px;overflow:hidden;height:28px;margin-top:8px;"></div>
+            </div>
+
+            <div class="modal-footer">
+                <button id="copy-moodboard-all" class="btn-primary">✦ Copy Full Prompt</button>
+                <button id="close-moodboard-btn" class="btn-ghost">Dismiss</button>
+            </div>
+        </div>
+    </div>
+
     <script src="app.js"></script>
+
 
 </body>
 
