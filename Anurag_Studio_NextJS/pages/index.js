@@ -5,51 +5,63 @@ export default function Home() {
     return (
         <>
             <Head>
-                <title>{"Anurag's Design Studio — Master Auto-Generate"}</title>
-                <meta name="description" content="AI-powered fashion collection generator. Generate full techpacks with narratives, outfit cards, and design prompts." />
+                <title>Anurag's Design Studio — Personal Assistant</title>
+                <meta name="description" content="Anurag's Personal Design Assistant — generate fashion collection narratives, outfit specs, and export professional techpacks." />
                 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+                <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>" />
             </Head>
 
-            {/* Loading Overlay */}
+            {/* loading-overlay */}
             <div id="loading-overlay" className="hidden">
-                <div className="loading-ring"></div>
-                <div className="loading-steps">
-                    <div className="loading-step" id="step-theme">Defining Theme<span className="loading-dots"></span></div>
-                    <div className="loading-step" id="step-narrative">Drafting Narrative<span className="loading-dots"></span></div>
-                    <div className="loading-step" id="step-outfits">Designing Outfits<span className="loading-dots"></span></div>
-                    <div className="loading-step" id="step-render">Composing Cards<span className="loading-dots"></span></div>
+                <div className="loading-ring">
+                    <div className="loading-center-dot"></div>
                 </div>
-                <p className="text-[10px] text-zinc-600 mono tracking-widest uppercase mt-2">Processing collection brief</p>
+                <div className="loading-steps">
+                    <div className="loading-step" id="step-theme">Building Theme<span className="loading-dots"></span></div>
+                    <div className="loading-step" id="step-narrative">Writing Narrative<span className="loading-dots"></span></div>
+                    <div className="loading-step" id="step-outfits">Designing Outfits<span className="loading-dots"></span></div>
+                    <div className="loading-step" id="step-render">Rendering Collection<span className="loading-dots"></span></div>
+                </div>
+                <p className="mono" style={{ fontSize: '9px', letterSpacing: '0.2em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>
+                    AI is crafting your collection…
+                </p>
             </div>
 
-            {/* Header */}
-            <header className="border-b border-zinc-900 bg-zinc-950">
-                <div className="max-w-[1400px] mx-auto px-4 sm:px-8 py-4 sm:py-6 flex justify-between items-center flex-wrap gap-3">
-                    <div>
-                        <h1 className="text-xl font-black tracking-tight">{"ANURAG'S DESIGN STUDIO"}</h1>
-                        <p className="text-[10px] text-zinc-600 mono tracking-widest mt-1">PERSONAL ASSISTANT</p>
+            {/* header */}
+            <header>
+                <div style={{ maxWidth: '1320px', margin: '0 auto', padding: '0 32px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                        <div>
+                            <h1 style={{ fontFamily: "'Inter',sans-serif", fontSize: '13px', fontWeight: 900, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#f8f8ff' }}>
+                                <span className="header-logo-mark"></span>ANURAG'S STUDIO
+                            </h1>
+                        </div>
+                        <div className="studio-badge">Personal Design Assistant</div>
                     </div>
-                    <button
-                        id="export-pdf-btn"
-                        className="hidden bg-white text-black px-6 sm:px-8 py-3 text-sm font-bold tracking-wide hover:bg-yellow-400 transition uppercase"
-                    >
-                        Export to PDF
+                    <button id="export-pdf-btn" className="hidden">
+                        ↓ &nbsp;Export Techpack
                     </button>
                 </div>
             </header>
 
-            {/* Main Content */}
-            <main className="max-w-[1400px] mx-auto px-4 sm:px-8 py-8 sm:py-12">
+            {/* main */}
+            <main style={{ maxWidth: '1320px', margin: '0 auto', padding: '0 32px 80px', position: 'relative', zIndex: 1 }}>
+                {/* Hero Section */}
+                <section className="hero-section">
+                    <div className="hero-eyebrow">Personal Design Assistant</div>
+                    <h2 className="hero-title">Create Your <em>Fashion</em><br />Collection</h2>
+                    <p className="hero-sub">Enter a theme or mood and your assistant will craft a complete collection — narrative, color story, and full outfit specs.</p>
+                </section>
 
                 {/* Keyword Input */}
-                <section className="mb-10 sm:mb-16">
-                    <label className="block mb-3">
-                        <span className="flex items-center gap-0">
-                            <span className="text-[10px] text-zinc-500 mono tracking-widest uppercase">Enter Keywords</span>
+                <section style={{ marginBottom: '80px' }}>
+                    <div className="input-wrapper">
+                        <div className="input-label">
+                            Enter Your Theme or Keywords
                             <button className="keyword-info-btn" id="keyword-info" tabIndex={-1} type="button" aria-label="Keyword help">
                                 i
                                 <div className="keyword-tooltip">
-                                    <div className="keyword-tooltip-title">What to enter</div>
+                                    <div className="keyword-tooltip-title">Theme Ideas</div>
                                     <div className="keyword-tooltip-item"><strong>Festival / Occasion</strong> — Eid, Diwali, Holi, Christmas</div>
                                     <div className="keyword-tooltip-item"><strong>Aesthetic / Style</strong> — Gothic, Cyberpunk, Minimalist, Y2K</div>
                                     <div className="keyword-tooltip-item"><strong>Season / Nature</strong> — Monsoon, Arctic, Desert Bloom</div>
@@ -57,251 +69,238 @@ export default function Home() {
                                     <div className="keyword-tooltip-item"><strong>Mood / Theme</strong> — Dark Romance, Solarpunk, Brutalist</div>
                                 </div>
                             </button>
-                        </span>
-                    </label>
-                    <div className="flex flex-col sm:flex-row gap-3">
-                        <input
-                            type="text"
-                            id="keyword-input"
-                            placeholder="e.g., Gothic Monsoon, Cyberpunk Heritage, Arctic Decay..."
-                            className="flex-1 bg-zinc-900 border border-zinc-800 px-5 py-4 text-sm focus:outline-none focus:border-zinc-700 transition"
-                        />
-                        <button
-                            id="magic-btn"
-                            className="w-full sm:w-auto bg-white text-black px-8 sm:px-16 py-4 text-sm font-bold tracking-wide hover:bg-yellow-400 transition uppercase"
-                        >
-                            Generate Collection
+                        </div>
+
+                        <input type="text" id="keyword-input" placeholder="e.g., Gothic Monsoon, Cyberpunk Heritage, Arctic Bloom…" autoComplete="off" />
+
+                        <button id="magic-btn" style={{ marginTop: '12px' }}>
+                            ✦ &nbsp; Generate Collection
                         </button>
                     </div>
-                    <p id="keyword-error" className="hidden text-[10px] text-red-400 mono tracking-wide mt-3">
-                        Please enter a keyword or mood to generate a collection.
+                    {/* Error container for keywords (from app.js) */}
+                    <p id="keyword-error" className="hidden" style={{ color: 'var(--accent-rose)', fontSize: '10px', marginTop: '10px', textAlign: 'center', fontFamily: 'JetBrains Mono' }}>
+                        Please enter a theme or keywords to proceed.
                     </p>
                 </section>
 
-                {/* Generation error banner */}
-                <div id="generation-error" className="hidden mb-8 border border-amber-800 bg-amber-950 px-4 sm:px-5 py-3 flex items-center justify-between">
-                    <p className="text-[11px] text-amber-400 mono tracking-wide" id="generation-error-text">
-                        AI generation unavailable — showing offline content.
-                    </p>
-                    <button id="dismiss-generation-error" className="text-amber-600 hover:text-amber-300 text-lg leading-none ml-4">&times;</button>
-                </div>
-
-                {/* Results Container */}
+                {/* RESULTS */}
                 <div id="results" className="hidden">
-
-                    {/* Theme Name */}
-                    <section className="mb-8">
-                        <label className="block mb-2">
-                            <span className="text-[10px] text-zinc-500 mono tracking-widest uppercase">Theme Name</span>
-                        </label>
-                        <input
-                            type="text"
-                            id="theme-name"
-                            className="w-full bg-zinc-900 border border-zinc-800 px-4 sm:px-5 py-4 text-2xl sm:text-3xl font-black tracking-tight focus:outline-none focus:border-zinc-700 transition"
-                        />
+                    {/* Collection Title */}
+                    <section style={{ marginBottom: '48px' }}>
+                        <div className="section-label">Collection Title</div>
+                        <input type="text" id="theme-name" placeholder="Collection Name…" />
                     </section>
 
-                    {/* Deep Story */}
-                    <section className="mb-10 sm:mb-16">
-                        <h3 className="text-[10px] text-zinc-500 mono tracking-widest uppercase mb-4">Deep Story (400 Words)</h3>
-                        <div className="bg-zinc-900 border border-zinc-800 p-4 sm:p-6 space-y-4 sm:space-y-6">
-                            <div>
-                                <label className="block mb-2">
-                                    <span className="text-xs font-bold text-zinc-400">I. The Atmosphere</span>
-                                </label>
-                                <textarea
-                                    id="atmosphere"
-                                    rows={4}
-                                    className="w-full bg-black border border-zinc-700 px-4 py-3 text-sm text-zinc-300 leading-relaxed focus:outline-none focus:border-zinc-600 resize-none"
-                                />
+                    {/* Ornamental Divider */}
+                    <div className="ornamental-divider"><span>❧</span></div>
+
+                    {/* Collection Narrative */}
+                    <section style={{ marginBottom: '64px' }}>
+                        <div className="section-label" style={{ marginBottom: '24px' }}>Collection Narrative</div>
+                        <div className="narrative-container">
+                            <div className="narrative-section">
+                                <span className="narrative-number">— I —</span>
+                                <div className="narrative-section-title">The Atmosphere</div>
+                                <textarea id="atmosphere" rows={5}></textarea>
                             </div>
-                            <div>
-                                <label className="block mb-2">
-                                    <span className="text-xs font-bold text-zinc-400">II. The Protagonist</span>
-                                </label>
-                                <textarea
-                                    id="protagonist"
-                                    rows={4}
-                                    className="w-full bg-black border border-zinc-700 px-4 py-3 text-sm text-zinc-300 leading-relaxed focus:outline-none focus:border-zinc-600 resize-none"
-                                />
+
+                            <div className="narrative-section">
+                                <span className="narrative-number">— II —</span>
+                                <div className="narrative-section-title">The Protagonist</div>
+                                <textarea id="protagonist" rows={5}></textarea>
                             </div>
-                            <div>
-                                <label className="block mb-2">
-                                    <span className="text-xs font-bold text-zinc-400">III. The Design Philosophy</span>
-                                </label>
-                                <textarea
-                                    id="philosophy"
-                                    rows={4}
-                                    className="w-full bg-black border border-zinc-700 px-4 py-3 text-sm text-zinc-300 leading-relaxed focus:outline-none focus:border-zinc-600 resize-none"
-                                />
+
+                            <div className="narrative-section">
+                                <span className="narrative-number">— III —</span>
+                                <div className="narrative-section-title">The Design Philosophy</div>
+                                <textarea id="philosophy" rows={5}></textarea>
                             </div>
                         </div>
                     </section>
 
-                    {/* 6 Technical Cards */}
+                    {/* Ornamental Divider */}
+                    <div className="ornamental-divider"><span>❧</span></div>
+
+                    {/* MOODBOARD DECK */}
+                    <section id="moodboard-section" style={{ marginBottom: '64px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px', flexWrap: 'wrap', gap: '12px' }}>
+                            <div className="section-label" style={{ marginBottom: 0 }}>Moodboard</div>
+                            <button id="view-moodboard-prompt-btn" className="card-btn card-btn-primary" style={{ padding: '9px 20px', fontSize: '9px' }}>
+                                ✦ View Moodboard Prompt
+                            </button>
+                        </div>
+                        <div id="moodboard-grid"></div>
+                    </section>
+
+                    {/* Ornamental Divider */}
+                    <div className="ornamental-divider"><span>❧</span></div>
+
+                    {/* Outfit Cards */}
                     <section>
-                        <h3 className="text-[10px] text-zinc-500 mono tracking-widest uppercase mb-6 sm:mb-8">6 Technical Cards</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" id="outfit-grid">
-                            {/* Cards generated by app.js */}
+                        <div className="section-label" style={{ marginBottom: '28px' }}>6 Technical Garments</div>
+                        <div id="outfit-grid">
+                            {/* Cards injected by app.js */}
                         </div>
                     </section>
-
                 </div>
             </main>
 
-            {/* Prompt Modal */}
-            <div id="prompt-modal" className="hidden fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4">
-                <div className="bg-zinc-900 border border-zinc-800 p-5 sm:p-8 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-                    <div className="flex justify-between items-center mb-5 sm:mb-6">
-                        <h3 className="text-base sm:text-lg font-bold">Sketch Prompts</h3>
-                        <button id="close-prompt-modal" className="text-zinc-500 hover:text-white text-2xl">&times;</button>
+            {/* PROMPT MODAL */}
+            <div id="prompt-modal" className="modal-overlay hidden">
+                <div className="modal-box">
+                    <div className="modal-header">
+                        <div>
+                            <p style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--accent-rose)', marginBottom: '6px' }}>
+                                Sketch Prompts
+                            </p>
+                            <h3 className="modal-title" id="prompt-modal-garment-name">Garment Name</h3>
+                        </div>
+                        <button className="modal-close" id="close-prompt-modal">✕</button>
                     </div>
 
-                    {/* View Mode Toggle */}
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-6 pb-6 border-b border-zinc-800">
-                        <span className="text-xs text-zinc-500 mono tracking-widest uppercase">View Mode:</span>
-                        <div className="flex flex-wrap justify-center gap-2">
-                            <button id="toggle-illustration" className="view-toggle active px-4 sm:px-6 py-2 text-xs font-bold tracking-wide transition uppercase">
-                                Color Flat (Croquis)
-                            </button>
-                            <button id="toggle-technical" className="view-toggle px-4 sm:px-6 py-2 text-xs font-bold tracking-wide transition uppercase">
-                                BW Flat
-                            </button>
-                            <button id="toggle-pattern" className="view-toggle px-4 sm:px-6 py-2 text-xs font-bold tracking-wide transition uppercase">
-                                Pattern Map
-                            </button>
+                    <div className="modal-body">
+                        <div className="view-toggle-row">
+                            <button id="toggle-illustration" className="view-toggle active">Color Flat</button>
+                            <button id="toggle-technical" className="view-toggle">B&W Flat</button>
+                            <button id="toggle-pattern" className="view-toggle">Pattern Map</button>
+                        </div>
+
+                        <div id="illustration-prompt" className="prompt-section">
+                            <p style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '12px' }}>
+                                Prompt A — Color Flat (Croquis)
+                            </p>
+                            <div className="prompt-box">
+                                <p id="illustration-text"></p>
+                            </div>
+                            <button id="copy-illustration" className="copy-btn">Copy Color Prompt</button>
+                        </div>
+
+                        <div id="technical-prompt" className="prompt-section hidden">
+                            <p style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '12px' }}>
+                                Prompt B — Technical B&W Flat
+                            </p>
+                            <div className="prompt-box">
+                                <p id="technical-text"></p>
+                            </div>
+                            <button id="copy-technical" className="copy-btn">Copy B&W Prompt</button>
+                        </div>
+
+                        <div id="pattern-prompt" className="prompt-section hidden">
+                            <p style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '12px' }}>
+                                Prompt C — 2D Pattern Map
+                            </p>
+                            <div className="prompt-box">
+                                <p id="pattern-text"></p>
+                            </div>
+                            <button id="copy-pattern" className="copy-btn">Copy Pattern Prompt</button>
                         </div>
                     </div>
 
-                    {/* Illustration Prompt */}
-                    <div id="illustration-prompt" className="prompt-section">
-                        <h4 className="text-xs text-zinc-500 mono tracking-widest uppercase mb-3 text-center">Prompt A: Color Flat (Croquis)</h4>
-                        <div className="bg-black border border-zinc-700 p-4 sm:p-6 mb-4">
-                            <p id="illustration-text" className="text-sm text-zinc-300 leading-relaxed mono whitespace-pre-wrap"></p>
-                        </div>
-                        <button id="copy-illustration" className="w-full bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3 text-xs font-bold tracking-wide transition uppercase mb-6">
-                            Copy Color (Croquis) Prompt
-                        </button>
-                    </div>
-
-                    {/* Technical Prompt */}
-                    <div id="technical-prompt" className="prompt-section hidden">
-                        <h4 className="text-xs text-zinc-500 mono tracking-widest uppercase mb-3 text-center">Prompt B: Technical B&amp;W Flat</h4>
-                        <div className="bg-black border border-zinc-700 p-4 sm:p-6 mb-4">
-                            <p id="technical-text" className="text-sm text-zinc-300 leading-relaxed mono whitespace-pre-wrap"></p>
-                        </div>
-                        <button id="copy-technical" className="w-full bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3 text-xs font-bold tracking-wide transition uppercase mb-6">
-                            Copy B&amp;W Flat Prompt
-                        </button>
-                    </div>
-
-                    {/* Pattern Map Prompt */}
-                    <div id="pattern-prompt" className="prompt-section hidden">
-                        <h4 className="text-xs text-zinc-500 mono tracking-widest uppercase mb-3 text-center">Prompt C: 2D Pattern Map</h4>
-                        <div className="bg-black border border-zinc-700 p-4 sm:p-6 mb-4">
-                            <p id="pattern-text" className="text-sm text-zinc-300 leading-relaxed mono whitespace-pre-wrap"></p>
-                        </div>
-                        <button id="copy-pattern" className="w-full bg-zinc-800 hover:bg-zinc-700 text-white px-6 py-3 text-xs font-bold tracking-wide transition uppercase mb-6">
-                            Copy Pattern Prompt
-                        </button>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 pt-4 border-t border-zinc-800">
-                        <button id="copy-both" className="flex-1 bg-white text-black px-6 py-3 text-sm font-bold tracking-wide hover:bg-yellow-400 transition uppercase">
-                            Copy All 3 Prompts
-                        </button>
-                        <button id="close-prompt" className="px-6 py-3 text-sm text-zinc-400 hover:text-white transition uppercase">
-                            Dismiss
-                        </button>
+                    <div className="modal-footer">
+                        <button id="copy-both" className="btn-primary">✦ Copy All 3 Prompts</button>
+                        <button id="close-prompt" className="btn-ghost">Dismiss</button>
                     </div>
                 </div>
             </div>
 
-            {/* Export Gate Modal */}
-            <div
-                id="export-modal"
-                className="hidden fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
-                style={{ backdropFilter: 'blur(8px)' }}
-            >
-                <div className="bg-zinc-950 border border-zinc-800 p-6 sm:p-10 max-w-md w-full">
-                    <div className="mb-6 sm:mb-8">
-                        <p className="text-[10px] text-zinc-600 mono tracking-widest uppercase mb-2">Step 1 of 1</p>
-                        <h2 className="text-xl font-black tracking-tight">Download Your Techpack</h2>
-                        <p className="text-xs text-zinc-500 mt-2 leading-relaxed">Enter your details to generate and save your PDF. Your information is stored securely.</p>
-                    </div>
-
-                    <div className="space-y-4" id="export-form">
-                        {/* Name */}
+            {/* EXPORT GATE MODAL */}
+            <div id="export-modal" className="modal-overlay hidden">
+                <div className="modal-box" style={{ maxWidth: '480px' }}>
+                    <div className="modal-header">
                         <div>
-                            <label className="block mb-1">
-                                <span className="text-[10px] text-zinc-500 mono tracking-widest uppercase">Full Name</span>
-                            </label>
-                            <input
-                                type="text"
-                                id="export-name"
-                                placeholder="Your full name"
-                                className="w-full bg-zinc-900 border border-zinc-800 px-4 py-3 text-sm focus:outline-none focus:border-zinc-600 transition"
-                                autoComplete="name"
-                            />
-                            <p className="export-field-error text-[10px] text-red-400 mt-1 hidden" id="export-name-error"></p>
-                        </div>
-
-                        {/* Email */}
-                        <div>
-                            <label className="block mb-1">
-                                <span className="text-[10px] text-zinc-500 mono tracking-widest uppercase">Email Address</span>
-                            </label>
-                            <input
-                                type="email"
-                                id="export-email"
-                                placeholder="you@example.com"
-                                className="w-full bg-zinc-900 border border-zinc-800 px-4 py-3 text-sm focus:outline-none focus:border-zinc-600 transition"
-                                autoComplete="email"
-                            />
-                            <p className="export-field-error text-[10px] text-red-400 mt-1 hidden" id="export-email-error"></p>
-                        </div>
-
-                        {/* Phone */}
-                        <div>
-                            <label className="block mb-1">
-                                <span className="text-[10px] text-zinc-500 mono tracking-widest uppercase">Phone Number</span>
-                            </label>
-                            <input
-                                type="tel"
-                                id="export-phone"
-                                placeholder="+880 1700 000000"
-                                className="w-full bg-zinc-900 border border-zinc-800 px-4 py-3 text-sm focus:outline-none focus:border-zinc-600 transition"
-                                autoComplete="tel"
-                            />
-                            <p className="export-field-error text-[10px] text-red-400 mt-1 hidden" id="export-phone-error"></p>
-                        </div>
-
-                        {/* Global error */}
-                        <div id="export-global-error" className="hidden bg-red-950 border border-red-800 px-4 py-3">
-                            <p className="text-xs text-red-400" id="export-global-error-text"></p>
+                            <p style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '6px' }}>
+                                Almost There
+                            </p>
+                            <h3 className="modal-title">Download Your<br />Techpack</h3>
                         </div>
                     </div>
 
-                    <div className="flex gap-3 mt-6 sm:mt-8">
-                        <button
-                            id="export-submit-btn"
-                            className="flex-1 bg-white text-black px-6 py-4 text-xs font-bold tracking-widest uppercase hover:bg-yellow-400 transition"
-                        >
-                            Generate PDF
-                        </button>
-                        <button
-                            id="export-cancel-btn"
-                            className="px-6 py-4 text-xs text-zinc-500 hover:text-white transition uppercase tracking-wide"
-                        >
-                            Cancel
-                        </button>
+                    <div className="modal-body">
+                        <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.7, marginBottom: '28px' }}>
+                            Enter your details to generate and save your PDF. Your information is stored securely and never shared.
+                        </p>
+
+                        <div id="export-form">
+                            <div className="export-form-field">
+                                <label className="field-label" htmlFor="export-name">Full Name</label>
+                                <input type="text" id="export-name" className="field-input" placeholder="Your full name" autoComplete="name" />
+                                <p className="field-error hidden" id="export-name-error"></p>
+                            </div>
+
+                            <div className="export-form-field">
+                                <label className="field-label" htmlFor="export-email">Email Address</label>
+                                <input type="email" id="export-email" className="field-input" placeholder="you@example.com" autoComplete="email" />
+                                <p className="field-error hidden" id="export-email-error"></p>
+                            </div>
+
+                            <div className="export-form-field">
+                                <label className="field-label" htmlFor="export-phone">Phone Number</label>
+                                <input type="tel" id="export-phone" className="field-input" placeholder="+880 1700 000000" autoComplete="tel" />
+                                <p className="field-error hidden" id="export-phone-error"></p>
+                            </div>
+
+                            <div id="export-global-error" className="global-error-box hidden">
+                                <p className="global-error-text" id="export-global-error-text"></p>
+                            </div>
+                        </div>
                     </div>
 
-                    <p className="text-[10px] text-zinc-700 mt-4 text-center mono">Your data is stored securely and never shared.</p>
+                    <div className="modal-footer">
+                        <button id="export-submit-btn" className="btn-primary">Generate PDF</button>
+                        <button id="export-cancel-btn" className="btn-ghost">Cancel</button>
+                    </div>
                 </div>
             </div>
 
-            {/* Load app.js AFTER the DOM is ready */}
+            {/* MOODBOARD PROMPT MODAL */}
+            <div id="moodboard-modal" className="modal-overlay hidden">
+                <div className="modal-box" style={{ maxWidth: '720px' }}>
+                    <div className="modal-header">
+                        <div>
+                            <p className="mono" style={{ fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--accent-rose)', marginBottom: '6px' }}>
+                                Moodboard Generation
+                            </p>
+                            <h3 className="modal-title">Moodboard Prompt</h3>
+                        </div>
+                        <button className="modal-close" id="close-moodboard-modal">✕</button>
+                    </div>
+
+                    <div className="modal-body">
+                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.7, marginBottom: '20px' }}>
+                            Copy this prompt into <strong style={{ color: 'var(--text-soft)' }}>Midjourney</strong> or <strong style={{ color: 'var(--text-soft)' }}>DALL-E</strong> to generate a visual moodboard for your collection.
+                        </p>
+
+                        <div className="section-label" style={{ fontSize: '8px', marginBottom: '12px' }}>Midjourney Prompt</div>
+                        <div className="prompt-box" style={{ marginBottom: '12px', maxHeight: '220px', overflowY: 'auto' }}>
+                            <p id="moodboard-prompt-text" className="mono" style={{ fontSize: '11px', lineHeight: 1.8, color: 'var(--text-soft)', whiteSpace: 'pre-wrap' }}></p>
+                        </div>
+                        <button id="copy-moodboard-prompt" className="copy-btn" style={{ marginBottom: '28px' }}>Copy Midjourney Prompt</button>
+
+                        <div className="section-label" style={{ fontSize: '8px', marginBottom: '12px' }}>Collection Snapshot</div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
+                            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-dim)', borderRadius: '8px', padding: '12px 16px' }}>
+                                <div className="mono" style={{ fontSize: '8px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                                    Mood
+                                </div>
+                                <div style={{ fontSize: '13px', color: 'var(--text-soft)' }} id="mb-modal-mood">—</div>
+                            </div>
+                            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-dim)', borderRadius: '8px', padding: '12px 16px' }}>
+                                <div className="mono" style={{ fontSize: '8px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>
+                                    Season
+                                </div>
+                                <div style={{ fontSize: '13px', color: 'var(--text-soft)' }} id="mb-modal-season">—</div>
+                            </div>
+                        </div>
+                        <div id="mb-modal-colors" style={{ display: 'flex', gap: '6px', borderRadius: '8px', overflow: 'hidden', height: '28px', marginTop: '8px' }}></div>
+                    </div>
+
+                    <div className="modal-footer">
+                        <button id="copy-moodboard-all" className="btn-primary">✦ Copy Full Prompt</button>
+                        <button id="close-moodboard-btn" className="btn-ghost">Dismiss</button>
+                    </div>
+                </div>
+            </div>
+
             <Script src="/app.js" strategy="afterInteractive" />
         </>
     );
