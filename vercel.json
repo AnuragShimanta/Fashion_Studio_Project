@@ -7,12 +7,36 @@
             "config": {
                 "maxDuration": 30
             }
+        },
+        {
+            "src": "Anurag_Studio_Web/index.html",
+            "use": "@vercel/static"
+        },
+        {
+            "src": "Anurag_Studio_Web/app.js",
+            "use": "@vercel/static"
+        },
+        {
+            "src": "Anurag_Studio_Web/style.css",
+            "use": "@vercel/static"
         }
     ],
     "routes": [
         {
-            "src": "/(.*)",
+            "src": "/api/(.*)",
             "dest": "Anurag_Studio_Web/server.js"
+        },
+        {
+            "src": "/app.js",
+            "dest": "Anurag_Studio_Web/app.js"
+        },
+        {
+            "src": "/style.css",
+            "dest": "Anurag_Studio_Web/style.css"
+        },
+        {
+            "src": "/(.*)",
+            "dest": "Anurag_Studio_Web/index.html"
         }
     ]
 }
