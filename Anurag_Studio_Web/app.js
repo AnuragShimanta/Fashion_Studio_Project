@@ -156,7 +156,7 @@ function generateThemeName(keywords) {
 async function generateNarrative(keywords) {
     try {
         // Call backend API to generate narrative
-        const response = await fetch('http://localhost:3000/api/generate-narrative', {
+        const response = await fetch('/api/generate-narrative', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -261,7 +261,7 @@ function generateDressName(index, theme) {
 async function generateOutfits(keywords, themeName) {
     try {
         // Call backend API to generate outfits
-        const response = await fetch('http://localhost:3000/api/generate-outfits', {
+        const response = await fetch('/api/generate-outfits', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
