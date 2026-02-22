@@ -6,11 +6,7 @@
             "use": "@vercel/node",
             "config": {
                 "maxDuration": 30,
-                "includeFiles": [
-                    "Anurag_Studio_Web/index.html",
-                    "Anurag_Studio_Web/app.js",
-                    "Anurag_Studio_Web/style.css"
-                ]
+                "includeFiles": "Anurag_Studio_Web/**"
             }
         }
     ],

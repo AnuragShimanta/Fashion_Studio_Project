@@ -5,6 +5,7 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
+const fs = require('fs');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 // Load environment variables
@@ -37,8 +38,12 @@ const log = {
 app.use(cors());
 app.use(express.json());
 
-// Serve static files using __dirname so Vercel resolves correctly
-app.use(express.static(path.join(__dirname)));
+// Smart static file serving — works on both localhost and Vercel
+// On Vercel, includeFiles puts them in a subdirectory; locally they're next to server.js
+const staticDir = fs.existsSync(path.join(__dirname, 'index.html'))
+    ? __dirname
+    : path.join(__dirname, 'Anurag_Studio_Web');
+app.use(express.static(staticDir));
 
 // Request logger
 app.use((req, res, next) => {
