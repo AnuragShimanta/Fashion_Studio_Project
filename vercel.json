@@ -5,38 +5,19 @@
             "src": "Anurag_Studio_Web/server.js",
             "use": "@vercel/node",
             "config": {
-                "maxDuration": 30
+                "maxDuration": 30,
+                "includeFiles": [
+                    "Anurag_Studio_Web/index.html",
+                    "Anurag_Studio_Web/app.js",
+                    "Anurag_Studio_Web/style.css"
+                ]
             }
-        },
-        {
-            "src": "Anurag_Studio_Web/index.html",
-            "use": "@vercel/static"
-        },
-        {
-            "src": "Anurag_Studio_Web/app.js",
-            "use": "@vercel/static"
-        },
-        {
-            "src": "Anurag_Studio_Web/style.css",
-            "use": "@vercel/static"
         }
     ],
     "routes": [
         {
-            "src": "/api/(.*)",
-            "dest": "Anurag_Studio_Web/server.js"
-        },
-        {
-            "src": "/app.js",
-            "dest": "Anurag_Studio_Web/app.js"
-        },
-        {
-            "src": "/style.css",
-            "dest": "Anurag_Studio_Web/style.css"
-        },
-        {
             "src": "/(.*)",
-            "dest": "Anurag_Studio_Web/index.html"
+            "dest": "Anurag_Studio_Web/server.js"
         }
     ]
 }
