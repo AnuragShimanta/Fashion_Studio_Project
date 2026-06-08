@@ -1,7 +1,59 @@
 import Head from 'next/head';
 import Script from 'next/script';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+import { supabase } from '../lib/supabase-client';
 
-export default function Home() {
+export default function Studio() {
+    const router = useRouter();
+    const [user, setUser] = useState(null);
+    const [authChecked, setAuthChecked] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+
+    useEffect(() => {
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            if (!session) {
+                router.replace('/login');
+            } else {
+                setUser(session.user);
+                setAuthChecked(true);
+            }
+        });
+
+        const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+            if (!session) router.replace('/login');
+        });
+
+        return () => listener.subscription.unsubscribe();
+    }, [router]);
+
+    async function handleLogout() {
+        await supabase.auth.signOut();
+        router.replace('/');
+    }
+
+    async function handleSaveCollection() {
+        if (!window.currentCollection) return;
+        setIsSaving(true);
+        const keyword = document.getElementById('keyword-input')?.value || 'Unknown';
+        
+        const { error } = await supabase.from('saved_collections').insert({
+            user_id: user.id,
+            keyword: keyword,
+            theme_name: window.currentCollection.themeName || 'Untitled Collection',
+            collection: window.currentCollection
+        });
+
+        setIsSaving(false);
+        if (error) {
+            alert('Failed to save collection: ' + error.message);
+        } else {
+            alert('Collection saved successfully to your library!');
+        }
+    }
+
+    if (!authChecked) return null; // Show nothing while checking auth
+
     return (
         <>
             <Head>
@@ -38,9 +90,20 @@ export default function Home() {
                         </div>
                         <div className="studio-badge">Personal Design Assistant</div>
                     </div>
-                    <button id="export-pdf-btn" className="hidden">
-                        ↓ &nbsp;Export Techpack
-                    </button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.1em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                            {user?.user_metadata?.full_name || user?.email?.split('@')[0]}
+                        </span>
+                        <button id="save-library-btn" className="hidden" onClick={handleSaveCollection} disabled={isSaving} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-white)', background: 'rgba(167,139,250,0.12)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: '6px', padding: '8px 16px', cursor: isSaving ? 'not-allowed' : 'pointer', transition: 'all 0.2s', opacity: isSaving ? 0.6 : 1 }}>
+                            {isSaving ? 'Saving...' : '☁ \u00A0Save to Library'}
+                        </button>
+                        <button id="export-pdf-btn" className="hidden">
+                            ↓ &nbsp;Export Techpack
+                        </button>
+                        <button onClick={handleLogout} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)', background: 'none', border: '1px solid var(--border-dim)', borderRadius: '6px', padding: '8px 14px', cursor: 'pointer', transition: 'all 0.2s' }}>
+                            Log Out
+                        </button>
+                    </div>
                 </div>
             </header>
 

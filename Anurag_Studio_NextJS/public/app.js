@@ -35,11 +35,12 @@ const copyBothBtn = document.getElementById('copy-both');
 const exportPdfBtn = document.getElementById('export-pdf-btn');
 
 // Collection data
-let currentCollection = {
+window.currentCollection = {
     themeName: '',
     narrative: { atmosphere: '', protagonist: '', philosophy: '' },
     outfits: []
 };
+const currentCollection = window.currentCollection;
 
 // Auto-theme name generator — keyword-resonant
 function generateThemeName(keywords) {
@@ -385,6 +386,8 @@ function generateFallbackOutfits(keywords, themeName) {
 function showResults() {
     resultsContainer.classList.remove('hidden');
     exportPdfBtn.classList.remove('hidden');
+    const saveBtn = document.getElementById('save-library-btn');
+    if (saveBtn) saveBtn.classList.remove('hidden');
 }
 
 // Render outfit cards
