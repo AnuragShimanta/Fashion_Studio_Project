@@ -94,6 +94,9 @@ export default function Studio() {
                         <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.1em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                             {user?.user_metadata?.full_name || user?.email?.split('@')[0]}
                         </span>
+                        <button onClick={() => router.push('/collections')} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-white)', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', padding: '8px 16px', cursor: 'pointer', transition: 'all 0.2s' }}>
+                            My Library
+                        </button>
                         <button id="save-library-btn" className="hidden" onClick={handleSaveCollection} disabled={isSaving} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-white)', background: 'rgba(167,139,250,0.12)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: '6px', padding: '8px 16px', cursor: isSaving ? 'not-allowed' : 'pointer', transition: 'all 0.2s', opacity: isSaving ? 0.6 : 1 }}>
                             {isSaving ? 'Saving...' : '☁ \u00A0Save to Library'}
                         </button>
