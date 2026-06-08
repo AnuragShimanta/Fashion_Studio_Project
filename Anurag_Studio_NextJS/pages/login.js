@@ -1,8 +1,11 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
+import { useRouter } from 'next/router';
+import { supabase } from '../lib/supabase-client';
 
 export default function Login() {
+    const router = useRouter();
     const [showPass, setShowPass] = useState(false);
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
@@ -23,9 +26,21 @@ export default function Login() {
         if (Object.keys(errs).length) { setErrors(errs); return; }
         setErrors({});
         setLoading(true);
-        // Auth logic will be wired in Step 4
-        await new Promise(r => setTimeout(r, 1200));
-        setLoading(false);
+        try {
+            const { error } = await supabase.auth.signInWithPassword({
+                email: form.email,
+                password: form.password,
+            });
+            if (error) {
+                setGlobalError('Incorrect email or password. Please try again.');
+            } else {
+                router.push('/studio');
+            }
+        } catch (err) {
+            setGlobalError('Something went wrong. Please try again.');
+        } finally {
+            setLoading(false);
+        }
     }
 
     function handleChange(field) {

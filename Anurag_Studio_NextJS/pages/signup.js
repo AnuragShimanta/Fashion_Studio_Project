@@ -1,8 +1,11 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
+import { useRouter } from 'next/router';
+import { supabase } from '../lib/supabase-client';
 
 export default function Signup() {
+    const router = useRouter();
     const [showPass, setShowPass] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -24,9 +27,22 @@ export default function Signup() {
         if (Object.keys(errs).length) { setErrors(errs); return; }
         setErrors({});
         setLoading(true);
-        // Auth logic will be wired in Step 4
-        await new Promise(r => setTimeout(r, 1200));
-        setLoading(false);
+        try {
+            const { error } = await supabase.auth.signUp({
+                email: form.email,
+                password: form.password,
+                options: { data: { full_name: form.name } }
+            });
+            if (error) {
+                setErrors({ global: error.message });
+            } else {
+                router.push('/studio');
+            }
+        } catch (err) {
+            setErrors({ global: 'Something went wrong. Please try again.' });
+        } finally {
+            setLoading(false);
+        }
     }
 
     function handleChange(field) {
@@ -70,6 +86,14 @@ export default function Signup() {
 
                     {/* Form */}
                     <form className="auth-form" onSubmit={handleSubmit} noValidate>
+
+                        {/* Global error */}
+                        {errors.global && (
+                            <div className="auth-global-error">
+                                <span className="auth-global-error-dot">●</span>
+                                {errors.global}
+                            </div>
+                        )}
 
                         {/* Full Name */}
                         <div className="auth-field">
@@ -301,6 +325,24 @@ export default function Signup() {
                     color: var(--accent-rose);
                     animation: fadeUp 0.2s ease;
                 }
+
+                /* Global error banner */
+                .auth-global-error {
+                    background: rgba(232,121,160,0.08);
+                    border: 1px solid rgba(232,121,160,0.25);
+                    border-radius: var(--radius-md);
+                    padding: 12px 16px;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 10px; letter-spacing: 0.08em;
+                    color: var(--accent-rose);
+                    display: flex; align-items: center; gap: 10px;
+                    animation: fadeUp 0.25s ease;
+                }
+                .auth-global-error-dot {
+                    font-size: 6px; flex-shrink: 0;
+                    animation: pulseDot 1.5s ease-in-out infinite;
+                }
+
 
                 /* Submit button */
                 .auth-btn-primary {
