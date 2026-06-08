@@ -1892,3 +1892,25 @@ function hexToRgb(hex) {
     const n = parseInt(hex, 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
+
+// Global hook to restore saved collections from Next.js
+window.restoreCollection = function (collectionData, keyword) {
+    // 1. Update global state
+    Object.assign(window.currentCollection, collectionData);
+    
+    // 2. Set the UI elements
+    const keywordInput = document.getElementById('keyword-input');
+    const themeNameLabel = document.getElementById('theme-name-label');
+    
+    if (keywordInput && keyword) keywordInput.value = keyword;
+    if (themeNameLabel) themeNameLabel.innerText = window.currentCollection.themeName || 'RESTORED COLLECTION';
+
+    // 3. Render
+    renderStory();
+    renderOutfits();
+    showResults();
+    
+    // Hide the save button since it's already saved
+    const saveBtn = document.getElementById('save-library-btn');
+    if (saveBtn) saveBtn.classList.add('hidden');
+};

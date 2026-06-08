@@ -27,6 +27,29 @@ export default function Studio() {
         return () => listener.subscription.unsubscribe();
     }, [router]);
 
+    // Restore collection if collectionId is in the URL
+    useEffect(() => {
+        if (!authChecked || !router.isReady) return;
+        const { collectionId } = router.query;
+        if (collectionId) {
+            async function loadSavedCollection() {
+                const { data, error } = await supabase
+                    .from('saved_collections')
+                    .select('*')
+                    .eq('id', collectionId)
+                    .single();
+
+                if (data && data.collection && window.restoreCollection) {
+                    // Slight delay to ensure app.js elements are ready
+                    setTimeout(() => {
+                        window.restoreCollection(data.collection, data.keyword);
+                    }, 500);
+                }
+            }
+            loadSavedCollection();
+        }
+    }, [authChecked, router.isReady, router.query]);
+
     async function handleLogout() {
         await supabase.auth.signOut();
         router.replace('/');

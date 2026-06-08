@@ -149,7 +149,7 @@ export default function Collections() {
                                         </div>
                                     </div>
                                     <div className="card-actions" style={{ display: 'flex', gap: '8px' }}>
-                                        <button className="card-btn card-btn-primary" style={{ flex: 1, padding: '12px' }} onClick={() => alert('View mode coming soon!')}>
+                                        <button className="card-btn card-btn-primary" style={{ flex: 1, padding: '12px' }} onClick={() => router.push(`/studio?collectionId=${item.id}`)}>
                                             Open in Studio →
                                         </button>
                                         <button className="card-btn" style={{ padding: '12px', color: 'var(--accent-rose)' }} onClick={() => handleDelete(item.id)}>
