@@ -1,307 +1,604 @@
 import Head from 'next/head';
-import Script from 'next/script';
+import Link from 'next/link';
 
-export default function Home() {
+export default function Landing() {
     return (
         <>
             <Head>
-                <title>Anurag's Design Studio — Personal Assistant</title>
-                <meta name="description" content="Anurag's Personal Design Assistant — generate fashion collection narratives, outfit specs, and export professional techpacks." />
+                <title>Anurag's Design Studio — AI Fashion Collection Tool</title>
+                <meta name="description" content="Generate complete fashion collection briefs in seconds. Narrative, Pantone color specs, 6 technical garment cards, and exportable techpacks — powered by AI." />
                 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
                 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>" />
             </Head>
 
-            {/* loading-overlay */}
-            <div id="loading-overlay" className="hidden">
-                <div className="loading-ring">
-                    <div className="loading-center-dot"></div>
-                </div>
-                <div className="loading-steps">
-                    <div className="loading-step" id="step-theme">Building Theme<span className="loading-dots"></span></div>
-                    <div className="loading-step" id="step-narrative">Writing Narrative<span className="loading-dots"></span></div>
-                    <div className="loading-step" id="step-outfits">Designing Outfits<span className="loading-dots"></span></div>
-                    <div className="loading-step" id="step-render">Rendering Collection<span className="loading-dots"></span></div>
-                </div>
-                <p className="mono" style={{ fontSize: '9px', letterSpacing: '0.2em', color: 'var(--text-dim)', textTransform: 'uppercase' }}>
-                    AI is crafting your collection…
-                </p>
-            </div>
-
-            {/* header */}
-            <header>
-                <div style={{ maxWidth: '1320px', margin: '0 auto', padding: '0 32px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            {/* ── HEADER ── */}
+            <header id="site-header">
+                <div className="header-inner">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                        <div>
-                            <h1 style={{ fontFamily: "'Inter',sans-serif", fontSize: '13px', fontWeight: 900, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#f8f8ff' }}>
-                                <span className="header-logo-mark"></span>ANURAG'S STUDIO
-                            </h1>
-                        </div>
+                        <h1 style={{ fontFamily: "'Inter',sans-serif", fontSize: '13px', fontWeight: 900, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#f8f8ff', margin: 0 }}>
+                            <span className="header-logo-mark"></span>ANURAG'S STUDIO
+                        </h1>
                         <div className="studio-badge">Personal Design Assistant</div>
                     </div>
-                    <button id="export-pdf-btn" className="hidden">
-                        ↓ &nbsp;Export Techpack
-                    </button>
+                    <nav className="header-nav">
+                        <Link href="/login" className="btn-ghost-sm">Log In</Link>
+                        <Link href="/signup" className="btn-cta-sm">✦ &nbsp;Start for Free</Link>
+                    </nav>
                 </div>
             </header>
 
-            {/* main */}
-            <main style={{ maxWidth: '1320px', margin: '0 auto', padding: '0 32px 80px', position: 'relative', zIndex: 1 }}>
-                {/* Hero Section */}
-                <section className="hero-section">
-                    <div className="hero-eyebrow">Personal Design Assistant</div>
-                    <h2 className="hero-title">Create Your <em>Fashion</em><br />Collection</h2>
-                    <p className="hero-sub">Enter a theme or mood and your assistant will craft a complete collection — narrative, color story, and full outfit specs.</p>
-                </section>
+            {/* ── HERO ── */}
+            <section className="hero-section">
+                <div className="hero-eyebrow">Personal Design Assistant</div>
+                <h2 className="hero-title">
+                    Your <em>Fashion</em> Studio,<br />Always Ready
+                </h2>
+                <p className="hero-sub">
+                    Type a theme. In seconds, get a full collection brief — deep narrative, six Pantone-coded garments, and AI sketch prompts. Export as a PDF techpack.
+                </p>
+                <div className="hero-ctas">
+                    <Link href="/signup" className="btn-hero-primary">✦ &nbsp;Get Started — It&apos;s Free</Link>
+                    <a href="#how-it-works" className="btn-hero-ghost">See It Work →</a>
+                </div>
+            </section>
 
-                {/* Keyword Input */}
-                <section style={{ marginBottom: '80px' }}>
-                    <div className="input-wrapper">
-                        <div className="input-label">
-                            Enter Your Theme or Keywords
-                            <button className="keyword-info-btn" id="keyword-info" tabIndex={-1} type="button" aria-label="Keyword help">
-                                i
-                                <div className="keyword-tooltip">
-                                    <div className="keyword-tooltip-title">Theme Ideas</div>
-                                    <div className="keyword-tooltip-item"><strong>Festival / Occasion</strong> — Eid, Diwali, Holi, Christmas</div>
-                                    <div className="keyword-tooltip-item"><strong>Aesthetic / Style</strong> — Gothic, Cyberpunk, Minimalist, Y2K</div>
-                                    <div className="keyword-tooltip-item"><strong>Season / Nature</strong> — Monsoon, Arctic, Desert Bloom</div>
-                                    <div className="keyword-tooltip-item"><strong>Culture / Era</strong> — Heritage, Victorian, Urban Decay</div>
-                                    <div className="keyword-tooltip-item"><strong>Mood / Theme</strong> — Dark Romance, Solarpunk, Brutalist</div>
-                                </div>
-                            </button>
+            {/* ── HOW IT WORKS ── */}
+            <section id="how-it-works" className="section-block">
+                <div className="section-label">How It Works</div>
+                <div className="features-grid">
+                    {[
+                        { num: '01', title: 'Enter a Theme', desc: 'Type any mood, aesthetic, occasion, or culture — Gothic Monsoon, Mughal Cyberpunk, Arctic Bloom, Eid Luminance.' },
+                        { num: '02', title: 'Generate a Collection', desc: 'AI writes a three-chapter editorial narrative and six fully-specified outfit cards with Pantone TCX codes and fabric specs.' },
+                        { num: '03', title: 'Export a Techpack', desc: 'Every field is editable. When ready, download a formatted PDF techpack with one click.' },
+                    ].map(f => (
+                        <div key={f.num} className="feature-card">
+                            <div className="feature-num">{f.num}</div>
+                            <div className="feature-title">{f.title}</div>
+                            <p className="feature-desc">{f.desc}</p>
                         </div>
+                    ))}
+                </div>
+            </section>
 
-                        <input type="text" id="keyword-input" placeholder="e.g., Gothic Monsoon, Cyberpunk Heritage, Arctic Bloom…" autoComplete="off" />
-
-                        <button id="magic-btn" style={{ marginTop: '12px' }}>
-                            ✦ &nbsp; Generate Collection
-                        </button>
-                    </div>
-                    {/* Error container for keywords (from app.js) */}
-                    <p id="keyword-error" className="hidden" style={{ color: 'var(--accent-rose)', fontSize: '10px', marginTop: '10px', textAlign: 'center', fontFamily: 'JetBrains Mono' }}>
-                        Please enter a theme or keywords to proceed.
+            {/* ── FEATURE ROW 1: Narrative ── */}
+            <section className="section-block feature-row">
+                <div className="feature-row-text">
+                    <div className="section-label">The Narrative Engine</div>
+                    <h3 className="feature-heading">
+                        A <em>complete story</em><br />for every collection
+                    </h3>
+                    <p className="feature-body">
+                        Three editorial chapters — <strong>The Atmosphere</strong>, <strong>The Protagonist</strong>, and <strong>The Design Philosophy</strong> — give your collection a voice before a single sketch is made. Every section is editable and exports into your techpack.
                     </p>
-                </section>
-
-                {/* RESULTS */}
-                <div id="results" className="hidden">
-                    {/* Collection Title */}
-                    <section style={{ marginBottom: '48px' }}>
-                        <div className="section-label">Collection Title</div>
-                        <input type="text" id="theme-name" placeholder="Collection Name…" />
-                    </section>
-
-                    {/* Ornamental Divider */}
-                    <div className="ornamental-divider"><span>❧</span></div>
-
-                    {/* Collection Narrative */}
-                    <section style={{ marginBottom: '64px' }}>
-                        <div className="section-label" style={{ marginBottom: '24px' }}>Collection Narrative</div>
-                        <div className="narrative-container">
-                            <div className="narrative-section">
-                                <span className="narrative-number">— I —</span>
-                                <div className="narrative-section-title">The Atmosphere</div>
-                                <textarea id="atmosphere" rows={5}></textarea>
-                            </div>
-
-                            <div className="narrative-section">
-                                <span className="narrative-number">— II —</span>
-                                <div className="narrative-section-title">The Protagonist</div>
-                                <textarea id="protagonist" rows={5}></textarea>
-                            </div>
-
-                            <div className="narrative-section">
-                                <span className="narrative-number">— III —</span>
-                                <div className="narrative-section-title">The Design Philosophy</div>
-                                <textarea id="philosophy" rows={5}></textarea>
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* Ornamental Divider */}
-                    <div className="ornamental-divider"><span>❧</span></div>
-
-                    {/* MOODBOARD DECK */}
-                    <section id="moodboard-section" style={{ marginBottom: '64px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px', flexWrap: 'wrap', gap: '12px' }}>
-                            <div className="section-label" style={{ marginBottom: 0 }}>Moodboard</div>
-                            <button id="view-moodboard-prompt-btn" className="card-btn card-btn-primary" style={{ padding: '9px 20px', fontSize: '9px' }}>
-                                ✦ View Moodboard Prompt
-                            </button>
-                        </div>
-                        <div id="moodboard-grid"></div>
-                    </section>
-
-                    {/* Ornamental Divider */}
-                    <div className="ornamental-divider"><span>❧</span></div>
-
-                    {/* Outfit Cards */}
-                    <section>
-                        <div className="section-label" style={{ marginBottom: '28px' }}>6 Technical Garments</div>
-                        <div id="outfit-grid">
-                            {/* Cards injected by app.js */}
-                        </div>
-                    </section>
                 </div>
-            </main>
-
-            {/* PROMPT MODAL */}
-            <div id="prompt-modal" className="modal-overlay hidden">
-                <div className="modal-box">
-                    <div className="modal-header">
-                        <div>
-                            <p style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--accent-rose)', marginBottom: '6px' }}>
-                                Sketch Prompts
-                            </p>
-                            <h3 className="modal-title" id="prompt-modal-garment-name">Garment Name</h3>
-                        </div>
-                        <button className="modal-close" id="close-prompt-modal">✕</button>
-                    </div>
-
-                    <div className="modal-body">
-                        <div className="view-toggle-row">
-                            <button id="toggle-illustration" className="view-toggle active">Color Flat</button>
-                            <button id="toggle-technical" className="view-toggle">B&W Flat</button>
-                            <button id="toggle-pattern" className="view-toggle">Pattern Map</button>
-                        </div>
-
-                        <div id="illustration-prompt" className="prompt-section">
-                            <p style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                                Prompt A — Color Flat (Croquis)
-                            </p>
-                            <div className="prompt-box">
-                                <p id="illustration-text"></p>
-                            </div>
-                            <button id="copy-illustration" className="copy-btn">Copy Color Prompt</button>
-                        </div>
-
-                        <div id="technical-prompt" className="prompt-section hidden">
-                            <p style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                                Prompt B — Technical B&W Flat
-                            </p>
-                            <div className="prompt-box">
-                                <p id="technical-text"></p>
-                            </div>
-                            <button id="copy-technical" className="copy-btn">Copy B&W Prompt</button>
-                        </div>
-
-                        <div id="pattern-prompt" className="prompt-section hidden">
-                            <p style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                                Prompt C — 2D Pattern Map
-                            </p>
-                            <div className="prompt-box">
-                                <p id="pattern-text"></p>
-                            </div>
-                            <button id="copy-pattern" className="copy-btn">Copy Pattern Prompt</button>
+                <div className="feature-row-preview">
+                    <div className="preview-card">
+                        <div className="preview-eyebrow">— I —</div>
+                        <div className="preview-label">The Atmosphere</div>
+                        <div className="preview-lines">
+                            <div className="preview-line w-full"></div>
+                            <div className="preview-line w-5/6"></div>
+                            <div className="preview-line w-4/5"></div>
+                            <div className="preview-line w-full"></div>
+                            <div className="preview-line w-3/4"></div>
                         </div>
                     </div>
-
-                    <div className="modal-footer">
-                        <button id="copy-both" className="btn-primary">✦ Copy All 3 Prompts</button>
-                        <button id="close-prompt" className="btn-ghost">Dismiss</button>
+                    <div className="preview-card" style={{ marginTop: '12px' }}>
+                        <div className="preview-eyebrow">— II —</div>
+                        <div className="preview-label">The Protagonist</div>
+                        <div className="preview-lines">
+                            <div className="preview-line w-full"></div>
+                            <div className="preview-line w-2/3"></div>
+                            <div className="preview-line w-5/6"></div>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            {/* EXPORT GATE MODAL */}
-            <div id="export-modal" className="modal-overlay hidden">
-                <div className="modal-box" style={{ maxWidth: '480px' }}>
-                    <div className="modal-header">
-                        <div>
-                            <p style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                                Almost There
-                            </p>
-                            <h3 className="modal-title">Download Your<br />Techpack</h3>
-                        </div>
-                    </div>
-
-                    <div className="modal-body">
-                        <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.7, marginBottom: '28px' }}>
-                            Enter your details to generate and save your PDF. Your information is stored securely and never shared.
-                        </p>
-
-                        <div id="export-form">
-                            <div className="export-form-field">
-                                <label className="field-label" htmlFor="export-name">Full Name</label>
-                                <input type="text" id="export-name" className="field-input" placeholder="Your full name" autoComplete="name" />
-                                <p className="field-error hidden" id="export-name-error"></p>
-                            </div>
-
-                            <div className="export-form-field">
-                                <label className="field-label" htmlFor="export-email">Email Address</label>
-                                <input type="email" id="export-email" className="field-input" placeholder="you@example.com" autoComplete="email" />
-                                <p className="field-error hidden" id="export-email-error"></p>
-                            </div>
-
-                            <div className="export-form-field">
-                                <label className="field-label" htmlFor="export-phone">Phone Number</label>
-                                <input type="tel" id="export-phone" className="field-input" placeholder="+880 1700 000000" autoComplete="tel" />
-                                <p className="field-error hidden" id="export-phone-error"></p>
-                            </div>
-
-                            <div id="export-global-error" className="global-error-box hidden">
-                                <p className="global-error-text" id="export-global-error-text"></p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="modal-footer">
-                        <button id="export-submit-btn" className="btn-primary">Generate PDF</button>
-                        <button id="export-cancel-btn" className="btn-ghost">Cancel</button>
-                    </div>
-                </div>
-            </div>
-
-            {/* MOODBOARD PROMPT MODAL */}
-            <div id="moodboard-modal" className="modal-overlay hidden">
-                <div className="modal-box" style={{ maxWidth: '720px' }}>
-                    <div className="modal-header">
-                        <div>
-                            <p className="mono" style={{ fontSize: '9px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--accent-rose)', marginBottom: '6px' }}>
-                                Moodboard Generation
-                            </p>
-                            <h3 className="modal-title">Moodboard Prompt</h3>
-                        </div>
-                        <button className="modal-close" id="close-moodboard-modal">✕</button>
-                    </div>
-
-                    <div className="modal-body">
-                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.7, marginBottom: '20px' }}>
-                            Copy this prompt into <strong style={{ color: 'var(--text-soft)' }}>Midjourney</strong> or <strong style={{ color: 'var(--text-soft)' }}>DALL-E</strong> to generate a visual moodboard for your collection.
-                        </p>
-
-                        <div className="section-label" style={{ fontSize: '8px', marginBottom: '12px' }}>Midjourney Prompt</div>
-                        <div className="prompt-box" style={{ marginBottom: '12px', maxHeight: '220px', overflowY: 'auto' }}>
-                            <p id="moodboard-prompt-text" className="mono" style={{ fontSize: '11px', lineHeight: 1.8, color: 'var(--text-soft)', whiteSpace: 'pre-wrap' }}></p>
-                        </div>
-                        <button id="copy-moodboard-prompt" className="copy-btn" style={{ marginBottom: '28px' }}>Copy Midjourney Prompt</button>
-
-                        <div className="section-label" style={{ fontSize: '8px', marginBottom: '12px' }}>Collection Snapshot</div>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
-                            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-dim)', borderRadius: '8px', padding: '12px 16px' }}>
-                                <div className="mono" style={{ fontSize: '8px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                                    Mood
+            {/* ── FEATURE ROW 2: Outfit Cards ── */}
+            <section className="section-block feature-row feature-row-reverse">
+                <div className="feature-row-preview">
+                    <div className="outfit-preview-card">
+                        <div className="outfit-swatch" style={{ background: 'linear-gradient(90deg, #e879a0, #a78bfa, #c9a96e)' }}></div>
+                        <div style={{ padding: '20px 22px' }}>
+                            <div className="preview-label" style={{ marginBottom: '6px' }}>Garment 01</div>
+                            <div className="outfit-name">The Mourning Veil</div>
+                            <div className="outfit-specs">
+                                <div className="outfit-spec">
+                                    <span className="outfit-spec-key">Pantone TCX</span>
+                                    <span className="outfit-spec-val">Rose Quartz 13-2010</span>
                                 </div>
-                                <div style={{ fontSize: '13px', color: 'var(--text-soft)' }} id="mb-modal-mood">—</div>
-                            </div>
-                            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-dim)', borderRadius: '8px', padding: '12px 16px' }}>
-                                <div className="mono" style={{ fontSize: '8px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                                    Season
+                                <div className="outfit-spec">
+                                    <span className="outfit-spec-key">Silhouette</span>
+                                    <span className="outfit-spec-val">Draped asymmetric column</span>
                                 </div>
-                                <div style={{ fontSize: '13px', color: 'var(--text-soft)' }} id="mb-modal-season">—</div>
+                                <div className="outfit-spec">
+                                    <span className="outfit-spec-key">Fabric</span>
+                                    <span className="outfit-spec-val">Silk georgette, 35 GSM</span>
+                                </div>
                             </div>
                         </div>
-                        <div id="mb-modal-colors" style={{ display: 'flex', gap: '6px', borderRadius: '8px', overflow: 'hidden', height: '28px', marginTop: '8px' }}></div>
-                    </div>
-
-                    <div className="modal-footer">
-                        <button id="copy-moodboard-all" className="btn-primary">✦ Copy Full Prompt</button>
-                        <button id="close-moodboard-btn" className="btn-ghost">Dismiss</button>
                     </div>
                 </div>
-            </div>
+                <div className="feature-row-text">
+                    <div className="section-label">Technical Garment Cards</div>
+                    <h3 className="feature-heading">
+                        Six outfits,<br /><em>fully specified</em>
+                    </h3>
+                    <p className="feature-body">
+                        Each garment card includes a Pantone TCX code, silhouette, fabric and weight in industry-standard units, hardware details, and three AI sketch prompts — Color Flat, B&W Technical Flat, and 2D Pattern Map.
+                    </p>
+                </div>
+            </section>
 
-            <Script src="/app.js" strategy="afterInteractive" />
+            {/* ── FEATURE ROW 3: Save Collections ── */}
+            <section className="section-block feature-row">
+                <div className="feature-row-text">
+                    <div className="section-label">Your Library</div>
+                    <h3 className="feature-heading">
+                        Save every<br /><em>collection</em>
+                    </h3>
+                    <p className="feature-body">
+                        Every collection you generate is saved to your account. Return, edit, and re-export any time. Your creative archive, always available.
+                    </p>
+                    <Link href="/signup" className="btn-hero-primary" style={{ display: 'inline-flex', marginTop: '28px', width: 'auto', padding: '14px 32px' }}>
+                        ✦ &nbsp;Create Free Account
+                    </Link>
+                </div>
+                <div className="feature-row-preview">
+                    <div className="collections-preview">
+                        {['Gothic Monsoon', 'Mughal Solarpunk', 'Arctic Bloom'].map((name, i) => (
+                            <div key={name} className="collection-tile">
+                                <div className="collection-tile-swatch" style={{ background: ['linear-gradient(90deg,#6b21a8,#1d4ed8)', 'linear-gradient(90deg,#c9a96e,#a78bfa)', 'linear-gradient(90deg,#a8d8ea,#e879a0)'][i] }}></div>
+                                <div className="collection-tile-body">
+                                    <div className="collection-tile-name">{['The Mourning Garden', 'Amber & Circuit', 'Frozen Reverie'][i]}</div>
+                                    <div className="collection-tile-meta">{name} · {['3 days ago', '1 week ago', '2 weeks ago'][i]}</div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* ── PRICING ── */}
+            <section className="section-block" id="pricing">
+                <div className="section-label">Pricing</div>
+                <h2 className="pricing-heading">
+                    Choose Your <em>Plan</em>
+                </h2>
+                <p className="pricing-sub">All plans include AI collection generation. Upgrade for more power.</p>
+
+                <div className="pricing-grid">
+
+                    {/* Tier 1 — Starter */}
+                    <div className="pricing-card">
+                        <div className="pricing-tier-label">Starter</div>
+                        <div className="pricing-price">
+                            <span className="pricing-currency">৳</span>
+                            <span className="pricing-amount">299</span>
+                            <span className="pricing-period">/mo</span>
+                        </div>
+                        <p className="pricing-desc">Perfect for exploring the studio.</p>
+                        <ul className="pricing-features">
+                            <li><span className="pricing-check">✓</span> 3 collection generations / month</li>
+                            <li><span className="pricing-check">✓</span> Full narrative &amp; outfit cards</li>
+                            <li><span className="pricing-check">✓</span> PDF techpack export</li>
+                            <li><span className="pricing-check">✓</span> Save all 3 collections</li>
+                            <li><span className="pricing-check">✓</span> Color Flat &amp; B&amp;W sketch prompts</li>
+                            <li><span className="pricing-x">✕</span> 2D Pattern Map prompt</li>
+                        </ul>
+                        <Link href="/signup" className="pricing-btn-ghost">Get Started</Link>
+                    </div>
+
+
+                    {/* Tier 2 — Pro */}
+                    <div className="pricing-card">
+                        <div className="pricing-tier-label">Pro</div>
+                        <div className="pricing-price">
+                            <span className="pricing-currency">৳</span>
+                            <span className="pricing-amount">599</span>
+                            <span className="pricing-period">/mo</span>
+                        </div>
+                        <p className="pricing-desc">For active designers with regular output.</p>
+                        <ul className="pricing-features">
+                            <li><span className="pricing-check">✓</span> 20 collection generations / month</li>
+                            <li><span className="pricing-check">✓</span> Full narrative & outfit cards</li>
+                            <li><span className="pricing-check">✓</span> PDF techpack export</li>
+                            <li><span className="pricing-check">✓</span> 20 saved collections</li>
+                            <li><span className="pricing-check">✓</span> Sketch prompt access</li>
+                            <li><span className="pricing-check">✓</span> Field regeneration (60/mo)</li>
+                        </ul>
+                        <Link href="/signup" className="pricing-btn-ghost">Get Started</Link>
+                    </div>
+
+                    {/* Tier 3 — Studio (FEATURED) */}
+                    <div className="pricing-card pricing-card-featured">
+                        <div className="pricing-featured-badge">Most Popular</div>
+                        <div className="pricing-tier-label" style={{ color: 'var(--accent-rose)' }}>Studio</div>
+                        <div className="pricing-price">
+                            <span className="pricing-currency" style={{ color: 'var(--text-white)' }}>৳</span>
+                            <span className="pricing-amount" style={{ color: 'var(--text-white)' }}>999</span>
+                            <span className="pricing-period">/mo</span>
+                        </div>
+                        <p className="pricing-desc">The full studio experience. No limits.</p>
+                        <ul className="pricing-features">
+                            <li><span className="pricing-check">✓</span> Unlimited collection generations</li>
+                            <li><span className="pricing-check">✓</span> Full narrative & outfit cards</li>
+                            <li><span className="pricing-check">✓</span> PDF techpack export</li>
+                            <li><span className="pricing-check">✓</span> Unlimited saved collections</li>
+                            <li><span className="pricing-check">✓</span> Sketch prompt access</li>
+                            <li><span className="pricing-check">✓</span> Unlimited field regeneration</li>
+                        </ul>
+                        <Link href="/signup" className="pricing-btn-primary">✦ &nbsp;Start Studio</Link>
+                    </div>
+
+                    {/* Tier 4 — Pay Per Use */}
+                    <div className="pricing-card pricing-card-ppu">
+                        <div className="pricing-tier-label">Pay Per Use</div>
+                        <div className="pricing-price" style={{ alignItems: 'flex-end' }}>
+                            <span className="pricing-currency">৳</span>
+                            <span className="pricing-amount">—</span>
+                        </div>
+                        <p className="pricing-desc">No monthly commitment. Pay only for what you generate.</p>
+                        <ul className="pricing-features">
+                            <li><span className="pricing-check">✓</span> Per-collection billing</li>
+                            <li><span className="pricing-check">✓</span> Full narrative & outfit cards</li>
+                            <li><span className="pricing-check">✓</span> PDF techpack export</li>
+                            <li><span className="pricing-check">✓</span> Sketch prompt access</li>
+                            <li><span className="pricing-check">✓</span> Field regeneration per use</li>
+                            <li><span className="pricing-check">✓</span> No subscription required</li>
+                        </ul>
+                        <Link href="/signup" className="pricing-btn-ghost">Contact for Pricing</Link>
+                    </div>
+
+                </div>
+
+                <p className="pricing-note">All prices in Bangladeshi Taka (BDT). Plans billed monthly.</p>
+            </section>
+
+            {/* ── PULL QUOTE ── */}
+            <section className="quote-section">
+                <div className="ornamental-divider"><span>❧</span></div>
+                <blockquote className="pull-quote">
+                    &ldquo;The first tool that thinks in fashion terms, not tech terms.&rdquo;
+                </blockquote>
+                <cite className="pull-cite">— Designer, Dhaka</cite>
+            </section>
+
+            {/* ── FINAL CTA ── */}
+            <section className="cta-section">
+                <h2 className="cta-heading">Start Designing <em>Today</em></h2>
+                <p className="cta-sub">Your studio is waiting. No credit card required.</p>
+                <Link href="/signup" className="btn-hero-primary" style={{ display: 'inline-flex', width: 'auto', padding: '18px 56px', fontSize: '13px' }}>
+                    ✦ &nbsp;Get Started for Free
+                </Link>
+            </section>
+
+            {/* ── FOOTER ── */}
+            <footer className="site-footer">
+                <div className="footer-inner">
+                    <div className="footer-brand">
+                        <span className="header-logo-mark" style={{ width: '7px', height: '7px' }}></span>
+                        <span style={{ fontFamily: "'Inter',sans-serif", fontSize: '12px', fontWeight: 900, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                            Anurag&apos;s Studio
+                        </span>
+                    </div>
+                    <div className="footer-links">
+                        <span>Privacy</span>
+                        <span className="footer-dot">·</span>
+                        <span>Terms</span>
+                        <span className="footer-dot">·</span>
+                        <Link href="/studio">Studio</Link>
+                    </div>
+                </div>
+            </footer>
+
+            <style>{`
+                /* ── HEADER ── */
+                #site-header {
+                    position: sticky; top: 0; z-index: 100;
+                    background: rgba(4,4,10,0.85);
+                    backdrop-filter: blur(20px);
+                    -webkit-backdrop-filter: blur(20px);
+                    border-bottom: 1px solid var(--border-dim);
+                }
+                .header-inner {
+                    max-width: 1320px; margin: 0 auto;
+                    padding: 0 32px; height: 64px;
+                    display: flex; align-items: center; justify-content: space-between;
+                }
+                .header-nav { display: flex; align-items: center; gap: 10px; }
+
+                /* ── NAV BUTTONS ── */
+                .btn-ghost-sm {
+                    padding: 8px 18px;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 10px; font-weight: 600;
+                    letter-spacing: 0.12em; text-transform: uppercase;
+                    color: var(--text-muted);
+                    border: 1px solid var(--border-dim);
+                    border-radius: var(--radius-sm);
+                    background: transparent;
+                    cursor: pointer; text-decoration: none;
+                    transition: var(--transition);
+                }
+                .btn-ghost-sm:hover {
+                    color: var(--text-white);
+                    border-color: var(--border-bright);
+                    background: var(--bg-glass);
+                }
+                .btn-cta-sm {
+                    padding: 8px 18px;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 10px; font-weight: 700;
+                    letter-spacing: 0.12em; text-transform: uppercase;
+                    color: #fff; background: var(--grad-accent);
+                    border: none; border-radius: var(--radius-sm);
+                    cursor: pointer; text-decoration: none;
+                    position: relative; overflow: hidden;
+                    transition: var(--transition);
+                }
+                .btn-cta-sm:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,121,160,0.35); }
+
+                /* ── HERO ── */
+                .hero-section {
+                    max-width: 1320px; margin: 0 auto;
+                    padding: 100px 32px 80px;
+                    text-align: center; position: relative; z-index: 1;
+                }
+                .hero-ctas {
+                    display: flex; align-items: center; justify-content: center;
+                    gap: 14px; flex-wrap: wrap; margin-top: 40px;
+                }
+                .btn-hero-primary {
+                    display: inline-flex; align-items: center; justify-content: center;
+                    width: 100%; max-width: 360px;
+                    padding: 18px 40px;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 12px; font-weight: 700;
+                    letter-spacing: 0.12em; text-transform: uppercase;
+                    color: #fff; background: var(--grad-accent);
+                    border: none; border-radius: var(--radius-md);
+                    cursor: pointer; text-decoration: none;
+                    position: relative; overflow: hidden;
+                    transition: var(--transition);
+                }
+                .btn-hero-primary::after {
+                    content: ''; position: absolute;
+                    top: 0; left: -100%; width: 60%; height: 100%;
+                    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+                    animation: shimmer 3s ease-in-out infinite;
+                }
+                .btn-hero-primary:hover { transform: translateY(-3px); box-shadow: 0 16px 48px rgba(232,121,160,0.4); }
+                .btn-hero-ghost {
+                    padding: 18px 32px;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 11px; font-weight: 600;
+                    letter-spacing: 0.1em; text-transform: uppercase;
+                    color: var(--text-muted);
+                    border: 1px solid var(--border-med);
+                    border-radius: var(--radius-md);
+                    background: transparent; text-decoration: none;
+                    transition: var(--transition);
+                }
+                .btn-hero-ghost:hover { color: var(--text-white); border-color: var(--border-bright); background: var(--bg-glass); }
+
+                /* ── SECTIONS ── */
+                .section-block {
+                    max-width: 1320px; margin: 0 auto;
+                    padding: 80px 32px; position: relative; z-index: 1;
+                }
+
+                /* ── FEATURE CARDS GRID ── */
+                .features-grid {
+                    display: grid;
+                    grid-template-columns: repeat(1, 1fr);
+                    gap: 20px; margin-top: 40px;
+                }
+                @media (min-width: 768px) { .features-grid { grid-template-columns: repeat(3, 1fr); } }
+                .feature-card {
+                    background: var(--bg-card);
+                    border: 1px solid var(--border-dim);
+                    border-radius: var(--radius-lg);
+                    padding: 32px 28px;
+                    transition: var(--transition);
+                    position: relative; overflow: hidden;
+                    box-shadow: var(--shadow-card);
+                }
+                .feature-card::before {
+                    content: ''; position: absolute; inset: 0;
+                    background: var(--grad-subtle); opacity: 0;
+                    border-radius: var(--radius-lg);
+                    transition: opacity 0.3s ease;
+                }
+                .feature-card:hover { transform: translateY(-6px); border-color: var(--border-med); box-shadow: 0 24px 60px rgba(0,0,0,0.7), var(--shadow-glow); }
+                .feature-card:hover::before { opacity: 1; }
+                .feature-num { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.25em; color: var(--accent-rose); text-transform: uppercase; margin-bottom: 16px; }
+                .feature-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; color: var(--text-white); margin-bottom: 14px; }
+                .feature-desc { font-size: 13px; color: var(--text-muted); line-height: 1.75; }
+
+                /* ── FEATURE ROWS ── */
+                .feature-row {
+                    display: grid;
+                    grid-template-columns: 1fr;
+                    gap: 60px; align-items: center;
+                }
+                @media (min-width: 900px) {
+                    .feature-row { grid-template-columns: 1fr 1fr; }
+                    .feature-row-reverse { direction: rtl; }
+                    .feature-row-reverse > * { direction: ltr; }
+                }
+                .feature-heading {
+                    font-family: 'Cormorant Garamond', serif;
+                    font-size: clamp(32px, 4vw, 52px);
+                    font-weight: 300; line-height: 1.1;
+                    color: var(--text-white); margin: 16px 0 20px;
+                }
+                .feature-heading em {
+                    font-style: italic;
+                    background: var(--grad-accent);
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    background-clip: text;
+                }
+                .feature-body { font-size: 14px; color: var(--text-muted); line-height: 1.8; }
+                .feature-body strong { color: var(--text-soft); font-weight: 500; }
+
+                /* ── PREVIEW PANELS ── */
+                .preview-card {
+                    background: var(--bg-card); border: 1px solid var(--border-dim);
+                    border-radius: var(--radius-md); padding: 22px 24px;
+                    box-shadow: var(--shadow-card);
+                }
+                .preview-eyebrow { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 11px; color: var(--accent-rose); margin-bottom: 6px; }
+                .preview-label { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; }
+                .preview-lines { display: flex; flex-direction: column; gap: 8px; }
+                .preview-line { height: 8px; background: var(--border-dim); border-radius: 4px; }
+                .w-full { width: 100%; } .w-5\/6 { width: 83%; } .w-4\/5 { width: 80%; } .w-3\/4 { width: 75%; } .w-2\/3 { width: 66%; }
+
+                /* ── OUTFIT PREVIEW ── */
+                .outfit-preview-card { background: var(--bg-card); border: 1px solid var(--border-dim); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); }
+                .outfit-swatch { height: 6px; width: 100%; }
+                .outfit-name { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--text-white); margin-bottom: 18px; }
+                .outfit-specs { display: flex; flex-direction: column; gap: 12px; }
+                .outfit-spec { display: flex; flex-direction: column; gap: 2px; }
+                .outfit-spec-key { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); }
+                .outfit-spec-val { font-size: 12px; color: var(--text-soft); }
+
+                /* ── COLLECTIONS PREVIEW ── */
+                .collections-preview { display: flex; flex-direction: column; gap: 10px; }
+                .collection-tile { background: var(--bg-card); border: 1px solid var(--border-dim); border-radius: var(--radius-md); overflow: hidden; display: flex; align-items: center; transition: var(--transition); }
+                .collection-tile:hover { border-color: var(--border-med); transform: translateX(4px); }
+                .collection-tile-swatch { width: 5px; height: 64px; flex-shrink: 0; }
+                .collection-tile-body { padding: 12px 18px; }
+                .collection-tile-name { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 400; font-style: italic; color: var(--text-white); margin-bottom: 4px; }
+                .collection-tile-meta { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.1em; color: var(--text-muted); }
+
+                /* ── PRICING ── */
+                .pricing-heading { font-family: 'Cormorant Garamond', serif; font-size: clamp(32px, 4vw, 56px); font-weight: 300; color: var(--text-white); margin: 16px 0 12px; line-height: 1.1; }
+                .pricing-heading em { font-style: italic; background: var(--grad-accent); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+                .pricing-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 48px; }
+                .pricing-note { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.15em; color: var(--text-muted); text-align: center; margin-top: 32px; text-transform: uppercase; }
+
+                .pricing-grid {
+                    display: grid;
+                    grid-template-columns: repeat(1, 1fr);
+                    gap: 16px;
+                }
+                @media (min-width: 640px) { .pricing-grid { grid-template-columns: repeat(2, 1fr); } }
+                @media (min-width: 1100px) { .pricing-grid { grid-template-columns: repeat(4, 1fr); } }
+
+                .pricing-card {
+                    background: var(--bg-card);
+                    border: 1px solid var(--border-dim);
+                    border-radius: var(--radius-lg);
+                    padding: 32px 28px;
+                    display: flex; flex-direction: column;
+                    gap: 0;
+                    transition: var(--transition);
+                    position: relative;
+                    box-shadow: var(--shadow-card);
+                }
+                .pricing-card:hover { border-color: var(--border-med); transform: translateY(-4px); box-shadow: 0 24px 60px rgba(0,0,0,0.6), var(--shadow-glow); }
+
+                .pricing-card-featured {
+                    background: linear-gradient(160deg, rgba(232,121,160,0.08) 0%, rgba(167,139,250,0.06) 50%, rgba(201,169,110,0.05) 100%);
+                    border-color: rgba(232,121,160,0.3);
+                    box-shadow: 0 0 0 1px rgba(232,121,160,0.12), var(--shadow-card);
+                }
+                .pricing-card-featured:hover { border-color: rgba(232,121,160,0.5); box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 40px rgba(232,121,160,0.15); }
+
+                .pricing-card-ppu {
+                    background: rgba(167,139,250,0.03);
+                    border-color: rgba(167,139,250,0.12);
+                }
+                .pricing-card-ppu:hover { border-color: rgba(167,139,250,0.3); }
+
+                .pricing-featured-badge {
+                    position: absolute; top: -1px; right: 24px;
+                    background: var(--grad-accent);
+                    color: #fff;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 8px; font-weight: 700;
+                    letter-spacing: 0.18em; text-transform: uppercase;
+                    padding: 5px 14px;
+                    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+                }
+
+                .pricing-tier-label {
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+                    color: var(--text-muted); margin-bottom: 20px;
+                }
+
+                .pricing-price {
+                    display: flex; align-items: baseline; gap: 4px;
+                    margin-bottom: 12px;
+                }
+                .pricing-currency { font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 500; color: var(--text-soft); line-height: 1; }
+                .pricing-amount { font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 300; color: var(--text-soft); line-height: 1; letter-spacing: -0.02em; }
+                .pricing-period { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-muted); }
+
+                .pricing-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-bottom: 24px; }
+
+                .pricing-features {
+                    list-style: none; padding: 0; margin: 0 0 28px;
+                    display: flex; flex-direction: column; gap: 10px;
+                    flex: 1;
+                }
+                .pricing-features li { font-size: 12px; color: var(--text-soft); display: flex; align-items: center; gap: 10px; line-height: 1.4; }
+                .pricing-check { color: var(--accent-rose); font-size: 11px; flex-shrink: 0; }
+                .pricing-x { color: var(--text-dim); font-size: 11px; flex-shrink: 0; }
+
+                .pricing-btn-primary {
+                    display: flex; align-items: center; justify-content: center;
+                    padding: 13px 20px;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 10px; font-weight: 700;
+                    letter-spacing: 0.12em; text-transform: uppercase;
+                    color: #fff; background: var(--grad-accent);
+                    border: none; border-radius: var(--radius-sm);
+                    cursor: pointer; text-decoration: none;
+                    position: relative; overflow: hidden;
+                    transition: var(--transition);
+                }
+                .pricing-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,121,160,0.4); }
+                .pricing-btn-primary::after { content: ''; position: absolute; top:0; left:-100%; width:60%; height:100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent); animation: shimmer 3s ease-in-out infinite; }
+
+                .pricing-btn-ghost {
+                    display: flex; align-items: center; justify-content: center;
+                    padding: 13px 20px;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 10px; font-weight: 600;
+                    letter-spacing: 0.12em; text-transform: uppercase;
+                    color: var(--text-muted);
+                    border: 1px solid var(--border-dim);
+                    border-radius: var(--radius-sm);
+                    background: transparent; text-decoration: none;
+                    transition: var(--transition);
+                }
+                .pricing-btn-ghost:hover { color: var(--text-white); border-color: var(--border-bright); background: var(--bg-glass); }
+
+                /* ── QUOTE ── */
+                .quote-section { text-align: center; padding: 60px 32px; position: relative; z-index: 1; }
+                .pull-quote { font-family: 'Cormorant Garamond', serif; font-size: clamp(20px, 3vw, 32px); font-weight: 300; font-style: italic; color: var(--text-soft); max-width: 640px; margin: 28px auto 16px; line-height: 1.5; }
+                .pull-cite { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); }
+
+                /* ── CTA SECTION ── */
+                .cta-section { text-align: center; padding: 100px 32px 120px; position: relative; z-index: 1; }
+                .cta-heading { font-family: 'Cormorant Garamond', serif; font-size: clamp(40px, 6vw, 80px); font-weight: 300; color: var(--text-white); margin-bottom: 16px; line-height: 1.05; }
+                .cta-heading em { font-style: italic; background: var(--grad-accent); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+                .cta-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 40px; }
+
+                /* ── FOOTER ── */
+                .site-footer { border-top: 1px solid var(--border-dim); position: relative; z-index: 1; }
+                .footer-inner { max-width: 1320px; margin: 0 auto; padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+                .footer-brand { display: flex; align-items: center; gap: 10px; }
+                .footer-links { display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); }
+                .footer-links a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+                .footer-links a:hover { color: var(--text-soft); }
+                .footer-dot { color: var(--border-med); }
+            `}</style>
         </>
     );
 }
