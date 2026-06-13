@@ -293,7 +293,7 @@ export default function Landing() {
                 </div>
             </footer>
 
-            <style>{`
+            <style suppressHydrationWarning>{`
                 /* ── HEADER ── */
                 #site-header {
                     position: sticky; top: 0; z-index: 100;

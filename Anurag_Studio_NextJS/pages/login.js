@@ -27,13 +27,19 @@ export default function Login() {
         setErrors({});
         setLoading(true);
         try {
-            const { error } = await supabase.auth.signInWithPassword({
+            const { data, error } = await supabase.auth.signInWithPassword({
                 email: form.email,
                 password: form.password,
             });
             if (error) {
-                setGlobalError('Incorrect email or password. Please try again.');
-            } else {
+                if (error.message.includes('Invalid login credentials')) {
+                    setGlobalError('Incorrect email or password. If you\'re new, please sign up first.');
+                } else if (error.message.includes('Email not confirmed')) {
+                    setGlobalError('Please confirm your email before logging in. Check your inbox.');
+                } else {
+                    setGlobalError(error.message);
+                }
+            } else if (data.session) {
                 router.push('/studio');
             }
         } catch (err) {
@@ -162,7 +168,7 @@ export default function Login() {
                 </p>
             </main>
 
-            <style>{`
+            <style suppressHydrationWarning>{`
                 /* ── AUTH HEADER ── */
                 .auth-header {
                     position: fixed; top: 0; left: 0; right: 0; z-index: 100;

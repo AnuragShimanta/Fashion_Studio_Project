@@ -28,13 +28,15 @@ export default function Signup() {
         setErrors({});
         setLoading(true);
         try {
-            const { error } = await supabase.auth.signUp({
+            const { data, error } = await supabase.auth.signUp({
                 email: form.email,
                 password: form.password,
                 options: { data: { full_name: form.name } }
             });
             if (error) {
                 setErrors({ global: error.message });
+            } else if (!data.session) {
+                setErrors({ global: 'Account created! Please check your email to confirm your account.' });
             } else {
                 router.push('/studio');
             }
@@ -194,7 +196,7 @@ export default function Signup() {
                 </div>
             </main>
 
-            <style>{`
+            <style suppressHydrationWarning>{`
                 /* ── AUTH HEADER ── */
                 .auth-header {
                     position: fixed; top: 0; left: 0; right: 0; z-index: 100;

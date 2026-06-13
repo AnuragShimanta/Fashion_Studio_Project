@@ -18,7 +18,7 @@ export default function Document() {
                 {/* Custom styles */}
                 <link rel="stylesheet" href="/style.css" />
             </Head>
-            <body className="bg-zinc-950 text-white min-h-screen">
+            <body>
                 <Main />
                 <NextScript />
             </body>
