@@ -67,7 +67,7 @@ export default function Collections() {
     return (
         <>
             <Head>
-                <title>My Collections — Anurag&apos;s Studio</title>
+                <title>My Collections — Aura Design Studio</title>
             </Head>
 
             {/* header */}

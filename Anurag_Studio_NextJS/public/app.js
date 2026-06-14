@@ -1,4 +1,4 @@
-// ANURAG'S DESIGN STUDIO - PERSONAL ASSISTANT
+// AURA DESIGN STUDIO - PERSONAL ASSISTANT
 
 const keywordInput = document.getElementById('keyword-input');
 const magicBtn = document.getElementById('magic-btn');
@@ -1697,7 +1697,7 @@ function generateAndDownloadPDF(exporterName) {
     doc.setFontSize(22);
     doc.setFont('helvetica', 'bold');
     setColor(C.white);
-    doc.text("ANURAG'S DESIGN STUDIO", margin, 18);
+    doc.text("AURA DESIGN STUDIO", margin, 18);
 
     doc.setFontSize(8);
     doc.setFont('helvetica', 'normal');
@@ -1877,7 +1877,7 @@ function generateAndDownloadPDF(exporterName) {
         doc.setFont('helvetica', 'normal');
         setColor(C.midGray);
         doc.text(`Page ${i} of ${pageCount} `, pageWidth - margin, 289, { align: 'right' });
-        doc.text("Anurag's Design Studio  |  Personal Techpack", margin, 289);
+        doc.text("Aura Design Studio  |  Professional Techpack", margin, 289);
     }
 
     // Save
