@@ -10,6 +10,7 @@ export default function Signup() {
     const [showConfirm, setShowConfirm] = useState(false);
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({});
+    const [successMsg, setSuccessMsg] = useState('');
     const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
 
     function validate() {
@@ -23,6 +24,7 @@ export default function Signup() {
 
     async function handleSubmit(e) {
         e.preventDefault();
+        setSuccessMsg('');
         const errs = validate();
         if (Object.keys(errs).length) { setErrors(errs); return; }
         setErrors({});
@@ -34,9 +36,15 @@ export default function Signup() {
                 options: { data: { full_name: form.name } }
             });
             if (error) {
-                setErrors({ global: error.message });
+                // "User already registered" means account exists — prompt them to log in
+                if (error.message.toLowerCase().includes('already registered') || error.message.toLowerCase().includes('already exists')) {
+                    setErrors({ global: 'An account with this email already exists. Please log in instead.' });
+                } else {
+                    setErrors({ global: error.message });
+                }
             } else if (!data.session) {
-                setErrors({ global: 'Account created! Please check your email to confirm your account.' });
+                // Email confirmation is required — show as a success/info message, not an error
+                setSuccessMsg('✓  Account created! Check your inbox and click the confirmation link, then log in.');
             } else {
                 router.push('/studio');
             }
@@ -89,7 +97,15 @@ export default function Signup() {
                     {/* Form */}
                     <form className="auth-form" onSubmit={handleSubmit} noValidate>
 
-                        {/* Global error */}
+                        {/* Success message (e.g. email confirmation sent) */}
+                        {successMsg && (
+                            <div className="auth-global-success">
+                                <span className="auth-global-error-dot">●</span>
+                                {successMsg}
+                            </div>
+                        )}
+
+                        {/* Error message */}
                         {errors.global && (
                             <div className="auth-global-error">
                                 <span className="auth-global-error-dot">●</span>
@@ -339,6 +355,19 @@ export default function Signup() {
                     color: var(--accent-rose);
                     display: flex; align-items: center; gap: 10px;
                     animation: fadeUp 0.25s ease;
+                }
+                /* Global success banner */
+                .auth-global-success {
+                    background: rgba(52,211,153,0.08);
+                    border: 1px solid rgba(52,211,153,0.3);
+                    border-radius: var(--radius-md);
+                    padding: 12px 16px;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 10px; letter-spacing: 0.08em;
+                    color: #34d399;
+                    display: flex; align-items: center; gap: 10px;
+                    animation: fadeUp 0.25s ease;
+                    line-height: 1.6;
                 }
                 .auth-global-error-dot {
                     font-size: 6px; flex-shrink: 0;
