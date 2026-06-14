@@ -65,7 +65,7 @@ export default function Signup() {
     return (
         <>
             <Head>
-                <title>Create Account — Anurag&apos;s Design Studio</title>
+                <title>Create Account — Aura Design Studio</title>
                 <meta name="description" content="Create your free account and start generating AI-powered fashion collections." />
                 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
                 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>" />
@@ -76,7 +76,7 @@ export default function Signup() {
                 <div className="auth-header-inner">
                     <Link href="/" className="auth-logo">
                         <span className="header-logo-mark"></span>
-                        ANURAG&apos;S STUDIO
+                        AURA DESIGN STUDIO
                     </Link>
                     <Link href="/login" className="auth-switch-link">
                         Already have an account? <span>Log in →</span>

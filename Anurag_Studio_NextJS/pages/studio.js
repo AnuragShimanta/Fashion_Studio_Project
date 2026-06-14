@@ -9,6 +9,9 @@ export default function Studio() {
     const [user, setUser] = useState(null);
     const [authChecked, setAuthChecked] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
+    const [tier, setTier] = useState('free'); // 'free' | 'studio'
+    const [usage, setUsage] = useState({ used: 0, remaining: 1, limit: 1 });
+    const [showLimitModal, setShowLimitModal] = useState(false);
 
     useEffect(() => {
         supabase.auth.getSession().then(({ data: { session } }) => {
@@ -17,6 +20,7 @@ export default function Studio() {
             } else {
                 setUser(session.user);
                 setAuthChecked(true);
+                checkUsage(session.user);
             }
         });
 
@@ -26,6 +30,59 @@ export default function Studio() {
 
         return () => listener.subscription.unsubscribe();
     }, [router]);
+
+    async function checkUsage(u) {
+        try {
+            const res = await fetch('/api/check-usage', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: u.id, user_email: u.email, action: 'check' })
+            });
+            const data = await res.json();
+            setTier(data.tier || 'free');
+            if (data.tier !== 'studio') {
+                setUsage({ used: data.used || 0, remaining: data.remaining ?? 1, limit: data.limit || 1 });
+            }
+        } catch (e) {
+            // fail open
+        }
+    }
+
+    async function incrementUsage(u) {
+        try {
+            const res = await fetch('/api/check-usage', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: u.id, user_email: u.email, action: 'increment' })
+            });
+            const data = await res.json();
+            if (data.tier !== 'studio') {
+                setUsage({ used: data.used || 0, remaining: data.remaining ?? 0, limit: data.limit || 1 });
+            }
+        } catch (e) { /* fail open */ }
+    }
+
+    // Expose generation gate to app.js via window
+    useEffect(() => {
+        if (!authChecked || !user) return;
+        window.__auraUser = { id: user.id, email: user.email, tier };
+        window.__auraCheckGenerate = async () => {
+            if (tier === 'studio') return true;
+            const res = await fetch('/api/check-usage', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: user.id, user_email: user.email, action: 'check' })
+            });
+            const data = await res.json();
+            if (!data.allowed) {
+                setShowLimitModal(true);
+                return false;
+            }
+            // Increment on successful check
+            await incrementUsage(user);
+            return true;
+        };
+    }, [authChecked, user, tier]);
 
     // Restore collection if collectionId is in the URL
     useEffect(() => {
@@ -40,7 +97,6 @@ export default function Studio() {
                     .single();
 
                 if (data && data.collection && window.restoreCollection) {
-                    // Slight delay to ensure app.js elements are ready
                     setTimeout(() => {
                         window.restoreCollection(data.collection, data.keyword);
                     }, 500);
@@ -71,17 +127,17 @@ export default function Studio() {
         if (error) {
             alert('Failed to save collection: ' + error.message);
         } else {
-            alert('Collection saved successfully to your library!');
+            alert('Collection saved to your library!');
         }
     }
 
-    if (!authChecked) return null; // Show nothing while checking auth
+    if (!authChecked) return null;
 
     return (
         <>
             <Head>
-                <title>Anurag's Design Studio — Personal Assistant</title>
-                <meta name="description" content="Anurag's Personal Design Assistant — generate fashion collection narratives, outfit specs, and export professional techpacks." />
+                <title>Aura Design Studio — Personal Assistant</title>
+                <meta name="description" content="Anurag's AI Fashion Studio — generate fashion collection narratives, outfit specs, and export professional techpacks." />
                 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
                 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>" />
             </Head>
@@ -108,10 +164,16 @@ export default function Studio() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                         <div>
                             <h1 style={{ fontFamily: "'Inter',sans-serif", fontSize: '13px', fontWeight: 900, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#f8f8ff' }}>
-                                <span className="header-logo-mark"></span>ANURAG'S STUDIO
+                                <span className="header-logo-mark"></span>AURA DESIGN STUDIO
                             </h1>
                         </div>
-                        <div className="studio-badge">Personal Design Assistant</div>
+                        {tier === 'studio' ? (
+                            <div className="studio-badge" style={{ background: 'linear-gradient(135deg,rgba(232,121,160,0.15),rgba(167,139,250,0.15))', borderColor: 'rgba(232,121,160,0.4)', color: 'var(--accent-rose)' }}>✦ Studio</div>
+                        ) : (
+                            <div className="studio-badge" style={{ background: 'rgba(255,255,255,0.03)', color: 'var(--text-muted)' }}>
+                                Free · {usage.remaining}/{usage.limit} left
+                            </div>
+                        )}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.1em', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
@@ -133,11 +195,28 @@ export default function Studio() {
                 </div>
             </header>
 
+            {/* ── FREE TIER LIMIT MODAL ── */}
+            {showLimitModal && (
+                <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', backdropFilter: 'blur(8px)', zIndex: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+                    <div style={{ background: 'var(--bg-dark)', border: '1px solid var(--border-med)', borderRadius: 'var(--radius-lg)', maxWidth: '440px', width: '100%', padding: '40px 36px', boxShadow: '0 40px 80px rgba(0,0,0,0.8)', animation: 'slideModal 0.3s ease' }}>
+                        <p style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--accent-rose)', marginBottom: '14px' }}>Free Tier Limit</p>
+                        <h2 style={{ fontFamily: "'Cormorant Garamond',serif", fontSize: '30px', fontWeight: 300, fontStyle: 'italic', color: 'var(--text-white)', marginBottom: '16px', lineHeight: 1.2 }}>You’ve used your free generation this month</h2>
+                        <p style={{ fontSize: '13px', color: 'var(--text-muted)', lineHeight: 1.7, marginBottom: '28px' }}>
+                            Free accounts get <strong style={{ color: 'var(--text-soft)' }}>1 collection per month</strong>. Your limit resets on the 1st of next month.
+                            Want unlimited generations? Contact us to upgrade to <strong style={{ color: 'var(--accent-rose)' }}>Studio tier</strong>.
+                        </p>
+                        <div style={{ display: 'flex', gap: '10px' }}>
+                            <button onClick={() => setShowLimitModal(false)} style={{ flex: 1, padding: '13px', fontFamily: "'JetBrains Mono',monospace", fontSize: '10px', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-muted)', background: 'none', border: '1px solid var(--border-dim)', borderRadius: 'var(--radius-sm)', cursor: 'pointer', transition: 'all 0.2s' }}>Dismiss</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* main */}
             <main style={{ maxWidth: '1320px', margin: '0 auto', padding: '0 32px 80px', position: 'relative', zIndex: 1 }}>
                 {/* Hero Section */}
                 <section className="hero-section">
-                    <div className="hero-eyebrow">Personal Design Assistant</div>
+                    <div className="hero-eyebrow">AI Fashion Studio</div>
                     <h2 className="hero-title">Create Your <em>Fashion</em><br />Collection</h2>
                     <p className="hero-sub">Enter a theme or mood and your assistant will craft a complete collection — narrative, color story, and full outfit specs.</p>
                 </section>

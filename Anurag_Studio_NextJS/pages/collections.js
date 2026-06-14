@@ -76,7 +76,7 @@ export default function Collections() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                         <Link href="/" style={{ textDecoration: 'none' }}>
                             <h1 style={{ fontFamily: "'Inter',sans-serif", fontSize: '13px', fontWeight: 900, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#f8f8ff' }}>
-                                <span className="header-logo-mark"></span>ANURAG&apos;S STUDIO
+                                <span className="header-logo-mark"></span>AURA DESIGN STUDIO
                             </h1>
                         </Link>
                         <div className="studio-badge">My Library</div>

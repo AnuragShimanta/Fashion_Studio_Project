@@ -5,7 +5,7 @@ export default function Landing() {
     return (
         <>
             <Head>
-                <title>Anurag's Design Studio — AI Fashion Collection Tool</title>
+                <title>Aura Design Studio — AI Fashion Collection Tool</title>
                 <meta name="description" content="Generate complete fashion collection briefs in seconds. Narrative, Pantone color specs, 6 technical garment cards, and exportable techpacks — powered by AI." />
                 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
                 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>" />
@@ -16,9 +16,9 @@ export default function Landing() {
                 <div className="header-inner">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                         <h1 style={{ fontFamily: "'Inter',sans-serif", fontSize: '13px', fontWeight: 900, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#f8f8ff', margin: 0 }}>
-                            <span className="header-logo-mark"></span>ANURAG'S STUDIO
+                            <span className="header-logo-mark"></span>AURA DESIGN STUDIO
                         </h1>
-                        <div className="studio-badge">Personal Design Assistant</div>
+                        <div className="studio-badge">AI Fashion Studio</div>
                     </div>
                     <nav className="header-nav">
                         <Link href="/login" className="btn-ghost-sm">Log In</Link>
@@ -29,7 +29,7 @@ export default function Landing() {
 
             {/* ── HERO ── */}
             <section className="hero-section">
-                <div className="hero-eyebrow">Personal Design Assistant</div>
+                <div className="hero-eyebrow">AI Fashion Studio</div>
                 <h2 className="hero-title">
                     Your <em>Fashion</em> Studio,<br />Always Ready
                 </h2>
@@ -280,7 +280,7 @@ export default function Landing() {
                     <div className="footer-brand">
                         <span className="header-logo-mark" style={{ width: '7px', height: '7px' }}></span>
                         <span style={{ fontFamily: "'Inter',sans-serif", fontSize: '12px', fontWeight: 900, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                            Anurag&apos;s Studio
+                            Aura Design Studio
                         </span>
                     </div>
                     <div className="footer-links">
