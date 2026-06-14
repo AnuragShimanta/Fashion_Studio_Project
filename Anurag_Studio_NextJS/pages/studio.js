@@ -330,7 +330,16 @@ export default function Studio() {
                         <div className="view-toggle-row">
                             <button id="toggle-illustration" className="view-toggle active">Color Flat</button>
                             <button id="toggle-technical" className="view-toggle">B&W Flat</button>
-                            <button id="toggle-pattern" className="view-toggle">Pattern Map</button>
+                            {tier !== 'free' ? (
+                                <button id="toggle-pattern" className="view-toggle">Pattern Map</button>
+                            ) : (
+                                <button
+                                    className="view-toggle"
+                                    style={{opacity:0.35,cursor:'not-allowed',position:'relative'}}
+                                    title="Pattern Map is not available on the Free tier"
+                                    onClick={()=>setShowLimitModal(true)}
+                                >Pattern Map <span style={{fontSize:'7px',marginLeft:'4px',verticalAlign:'middle'}}>🔒</span></button>
+                            )}
                         </div>
 
                         <div id="illustration-prompt" className="prompt-section">
