@@ -185,9 +185,15 @@ export default function Studio() {
                         <button id="save-library-btn" className="hidden" onClick={handleSaveCollection} disabled={isSaving} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-white)', background: 'rgba(167,139,250,0.12)', border: '1px solid rgba(167,139,250,0.3)', borderRadius: '6px', padding: '8px 16px', cursor: isSaving ? 'not-allowed' : 'pointer', transition: 'all 0.2s', opacity: isSaving ? 0.6 : 1 }}>
                             {isSaving ? 'Saving...' : '☁ \u00A0Save to Library'}
                         </button>
-                        <button id="export-pdf-btn" className="hidden">
-                            ↓ &nbsp;Export Techpack
-                        </button>
+                        {tier !== 'free' ? (
+                            <button id="export-pdf-btn" className="hidden">
+                                ↓ &nbsp;Export Techpack
+                            </button>
+                        ) : (
+                            <button id="export-pdf-btn-locked" className="hidden" style={{ opacity: 0.35, cursor: 'not-allowed' }} title="PDF Export is not available on the Free tier" onClick={() => setShowLimitModal(true)}>
+                                ↓ &nbsp;Export Techpack <span style={{fontSize:'7px',marginLeft:'4px',verticalAlign:'middle'}}>🔒</span>
+                            </button>
+                        )}
                         <button onClick={handleLogout} style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)', background: 'none', border: '1px solid var(--border-dim)', borderRadius: '6px', padding: '8px 14px', cursor: 'pointer', transition: 'all 0.2s' }}>
                             Log Out
                         </button>

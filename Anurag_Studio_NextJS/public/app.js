@@ -385,7 +385,12 @@ function generateFallbackOutfits(keywords, themeName) {
 // Show results and export button
 function showResults() {
     resultsContainer.classList.remove('hidden');
-    exportPdfBtn.classList.remove('hidden');
+    if (window.__auraUser && window.__auraUser.tier === 'free') {
+        const lockedBtn = document.getElementById('export-pdf-btn-locked');
+        if (lockedBtn) lockedBtn.classList.remove('hidden');
+    } else {
+        if (exportPdfBtn) exportPdfBtn.classList.remove('hidden');
+    }
     const saveBtn = document.getElementById('save-library-btn');
     if (saveBtn) saveBtn.classList.remove('hidden');
 }
