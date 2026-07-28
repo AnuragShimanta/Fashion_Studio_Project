@@ -1228,7 +1228,12 @@ magicBtn.addEventListener('click', async function () {
     } catch (error) {
         console.error('Generation error:', error);
         hideLoading();
-        alert('Failed to generate collection. Using fallback content.');
+        // Show a soft non-blocking toast instead of a native browser alert
+        const toast = document.createElement('div');
+        toast.textContent = 'AI unavailable — loading fallback collection.';
+        toast.style.cssText = 'position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:rgba(30,30,40,0.95);color:#a1a1aa;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:12px 24px;font-family:\'JetBrains Mono\',monospace;font-size:11px;letter-spacing:0.1em;z-index:9999;pointer-events:none;transition:opacity 0.4s;';
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 400); }, 3000);
 
         // Use fallback if API fails
         const themeName = generateThemeName(keywords);
