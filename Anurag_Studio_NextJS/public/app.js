@@ -42,6 +42,12 @@ window.currentCollection = {
 };
 const currentCollection = window.currentCollection;
 
+// Wire up narrative field listeners once (so edits are always tracked)
+themeNameInput?.addEventListener('input', (e) => { currentCollection.themeName = e.target.value; });
+atmosphereInput?.addEventListener('input', (e) => { currentCollection.narrative.atmosphere = e.target.value; });
+protagonistInput?.addEventListener('input', (e) => { currentCollection.narrative.protagonist = e.target.value; });
+philosophyInput?.addEventListener('input', (e) => { currentCollection.narrative.philosophy = e.target.value; });
+
 // Auto-theme name generator — keyword-resonant
 function generateThemeName(keywords) {
     const words = keywords.toLowerCase().trim();
@@ -482,14 +488,6 @@ function renderOutfits() {
 
     // Add input listeners to update collection data
     addInputListeners();
-
-    // Add generate prompt button listeners
-    document.querySelectorAll('.generate-prompt-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const index = parseInt(btn.dataset.index);
-            generateSketchPrompt(index);
-        });
-    });
 
     // Add generate prompt button listeners
     document.querySelectorAll('.generate-prompt-btn').forEach(btn => {
@@ -1165,10 +1163,18 @@ function hideLoading() {
 // Magic Generate
 magicBtn.addEventListener('click', async function () {
     const keywords = keywordInput.value.trim();
+    const keywordError = document.getElementById('keyword-error');
+    if (keywordError) keywordError.classList.add('hidden');
 
     if (!keywords) {
-        alert('Please enter keywords');
+        if (keywordError) keywordError.classList.remove('hidden');
         return;
+    }
+
+    // Check generation quota (gated by studio.js via window.__auraCheckGenerate)
+    if (typeof window.__auraCheckGenerate === 'function') {
+        const allowed = await window.__auraCheckGenerate();
+        if (!allowed) return; // limit modal already shown by studio.js
     }
 
     magicBtn.textContent = '✨ Generating...';
@@ -1192,11 +1198,12 @@ magicBtn.addEventListener('click', async function () {
         // Step 4: Render
         setLoadingStep(3);
 
-        currentCollection = {
+        Object.assign(currentCollection, {
             themeName: themeName,
             narrative: narrative,
             outfits: outfits
-        };
+        });
+        window.currentCollection = currentCollection;
 
         // Populate editable fields
         themeNameInput.value = themeName;
@@ -1204,28 +1211,11 @@ magicBtn.addEventListener('click', async function () {
         protagonistInput.value = narrative.protagonist;
         philosophyInput.value = narrative.philosophy;
 
-        // Add listeners for theme and narrative edits
-        themeNameInput.addEventListener('input', (e) => {
-            currentCollection.themeName = e.target.value;
-        });
-
-        atmosphereInput.addEventListener('input', (e) => {
-            currentCollection.narrative.atmosphere = e.target.value;
-        });
-
-        protagonistInput.addEventListener('input', (e) => {
-            currentCollection.narrative.protagonist = e.target.value;
-        });
-
-        philosophyInput.addEventListener('input', (e) => {
-            currentCollection.narrative.philosophy = e.target.value;
-        });
 
         // Render outfits
         renderOutfits();
 
-        resultsContainer.classList.remove('hidden');
-        exportPdfBtn.classList.remove('hidden');
+        showResults();
         magicBtn.textContent = '✦  Generate Collection';
         magicBtn.disabled = false;
         hideLoading();
@@ -1245,11 +1235,12 @@ magicBtn.addEventListener('click', async function () {
         const narrative = generateFallbackNarrative(keywords);
         const outfits = generateFallbackOutfits(keywords, themeName);
 
-        currentCollection = {
+        Object.assign(currentCollection, {
             themeName: themeName,
             narrative: narrative,
             outfits: outfits
-        };
+        });
+        window.currentCollection = currentCollection;
 
         themeNameInput.value = themeName;
         atmosphereInput.value = narrative.atmosphere;
@@ -1257,8 +1248,7 @@ magicBtn.addEventListener('click', async function () {
         philosophyInput.value = narrative.philosophy;
 
         renderOutfits();
-        resultsContainer.classList.remove('hidden');
-        exportPdfBtn.classList.remove('hidden');
+        showResults();
 
         magicBtn.textContent = '✦  Generate Collection';
         magicBtn.disabled = false;
@@ -1886,7 +1876,7 @@ function generateAndDownloadPDF(exporterName) {
     }
 
     // Save
-    const fileName = `${currentCollection.themeName.replace(/\s+/g, '_')} _Techpack.pdf`;
+    const fileName = `${currentCollection.themeName.replace(/\s+/g, '_')}_Techpack.pdf`;
     doc.save(fileName);
 }
 
@@ -1911,7 +1901,11 @@ window.restoreCollection = function (collectionData, keyword) {
     if (themeNameLabel) themeNameLabel.innerText = window.currentCollection.themeName || 'RESTORED COLLECTION';
 
     // 3. Render
-    renderStory();
+    // Populate narrative fields from restored collection data
+    if (themeNameInput) themeNameInput.value = window.currentCollection.themeName || '';
+    if (atmosphereInput) atmosphereInput.value = window.currentCollection.narrative?.atmosphere || '';
+    if (protagonistInput) protagonistInput.value = window.currentCollection.narrative?.protagonist || '';
+    if (philosophyInput) philosophyInput.value = window.currentCollection.narrative?.philosophy || '';
     renderOutfits();
     showResults();
     
