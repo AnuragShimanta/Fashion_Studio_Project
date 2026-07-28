@@ -43,9 +43,7 @@ export default function Studio() {
             if (data.tier !== 'studio') {
                 setUsage({ used: data.used || 0, remaining: data.remaining ?? 1, limit: data.limit || 1 });
             }
-        } catch (e) {
-            // fail open
-        }
+        } catch (e) { /* fail open */ }
     }
 
     async function incrementUsage(u) {
@@ -68,19 +66,28 @@ export default function Studio() {
         window.__auraUser = { id: user.id, email: user.email, tier };
         window.__auraCheckGenerate = async () => {
             if (tier === 'studio') return true;
-            const res = await fetch('/api/check-usage', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user_id: user.id, user_email: user.email, action: 'check' })
-            });
-            const data = await res.json();
-            if (!data.allowed) {
-                setShowLimitModal(true);
-                return false;
+            try {
+                const res = await fetch('/api/check-usage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, user_email: user.email, action: 'check' })
+                });
+                if (!res.ok) {
+                    console.warn('check-usage responded with status', res.status);
+                    return true; // Fail open so generation is not blocked by server errors
+                }
+                const data = await res.json();
+                if (data.allowed === false) {
+                    setShowLimitModal(true);
+                    return false;
+                }
+                // Increment on successful check
+                await incrementUsage(user);
+                return true;
+            } catch (e) {
+                console.warn('check-usage failed:', e);
+                return true; // Fail open
             }
-            // Increment on successful check
-            await incrementUsage(user);
-            return true;
         };
     }, [authChecked, user, tier]);
 
