@@ -1052,7 +1052,7 @@ function showIllustrationMode() {
     patternPromptSection.classList.add('hidden');
     toggleIllustrationBtn.classList.add('active');
     toggleTechnicalBtn.classList.remove('active');
-    togglePatternBtn.classList.remove('active');
+    togglePatternBtn?.classList.remove('active');
 }
 
 function showTechnicalMode() {
@@ -1061,7 +1061,7 @@ function showTechnicalMode() {
     patternPromptSection.classList.add('hidden');
     toggleIllustrationBtn.classList.remove('active');
     toggleTechnicalBtn.classList.add('active');
-    togglePatternBtn.classList.remove('active');
+    togglePatternBtn?.classList.remove('active');
 }
 
 function showPatternMode() {
@@ -1070,12 +1070,12 @@ function showPatternMode() {
     patternPromptSection.classList.remove('hidden');
     toggleIllustrationBtn.classList.remove('active');
     toggleTechnicalBtn.classList.remove('active');
-    togglePatternBtn.classList.add('active');
+    togglePatternBtn?.classList.add('active');
 }
 
-toggleIllustrationBtn.addEventListener('click', showIllustrationMode);
-toggleTechnicalBtn.addEventListener('click', showTechnicalMode);
-togglePatternBtn.addEventListener('click', showPatternMode);
+toggleIllustrationBtn?.addEventListener('click', showIllustrationMode);
+toggleTechnicalBtn?.addEventListener('click', showTechnicalMode);
+togglePatternBtn?.addEventListener('click', showPatternMode);
 
 // Copy prompts to clipboard
 copyIllustrationBtn.addEventListener('click', () => {
