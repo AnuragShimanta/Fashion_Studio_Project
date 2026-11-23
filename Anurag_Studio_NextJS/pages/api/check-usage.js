@@ -1,7 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Studio tier — unlimited access
-const STUDIO_EMAIL = 'anuragbarua15@gmail.com'; // Update to your actual email
+// Studio tier — unlimited access (configured via environment variable)
+const STUDIO_EMAILS = (process.env.STUDIO_EMAILS || process.env.STUDIO_EMAIL || '')
+    .toLowerCase()
+    .split(',')
+    .map(e => e.trim())
+    .filter(Boolean);
 const FREE_TIER_LIMIT = 1; // generations per month
 
 function getServiceSupabase() {
@@ -25,7 +29,7 @@ export default async function handler(req, res) {
         }
 
         // Studio tier — unlimited
-        if (user_email.toLowerCase() === STUDIO_EMAIL.toLowerCase()) {
+        if (STUDIO_EMAILS.includes(user_email.toLowerCase())) {
             return res.status(200).json({ allowed: true, tier: 'studio', remaining: Infinity });
         }
 
