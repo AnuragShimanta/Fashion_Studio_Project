@@ -159,17 +159,28 @@ function generateThemeName(keywords) {
     return `${capWords[0]} Collection`;
 }
 
+// Headers for API calls. studio.js supplies the signed-in user's access token;
+// the server rejects AI requests without it.
+async function apiHeaders() {
+    const auth = typeof window.__auraAuthHeaders === 'function' ? await window.__auraAuthHeaders() : {};
+    return { 'Content-Type': 'application/json', ...auth };
+}
+
 // Deep story generator - AI-powered with Gemini API
 async function generateNarrative(keywords) {
     try {
         // Call backend API to generate narrative
         const response = await fetch('/api/generate-narrative', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: await apiHeaders(),
             body: JSON.stringify({ keywords })
         });
+
+        if (response.status === 403) {
+            const limitError = new Error('Free generation limit reached');
+            limitError.limitReached = true;
+            throw limitError;
+        }
 
         if (!response.ok) {
             throw new Error('API request failed');
@@ -179,6 +190,7 @@ async function generateNarrative(keywords) {
         return narrative;
 
     } catch (error) {
+        if (error.limitReached) throw error;
         console.error('Error calling Gemini API:', error);
 
         // Fallback to hardcoded narratives if API fails
@@ -270,9 +282,7 @@ async function generateOutfits(keywords, themeName) {
         // Call backend API to generate outfits
         const response = await fetch('/api/generate-outfits', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: await apiHeaders(),
             body: JSON.stringify({ keywords, themeName, count: 6 })
         });
 
@@ -293,7 +303,7 @@ async function generateOutfits(keywords, themeName) {
                     tcx: outfit.color.tcx || '19-0303 TCX'
                 },
                 fabric: outfit.fabric,
-                gsm: '350 GSM', // Default GSM
+                gsm: outfit.weight || outfit.gsm || '350 GSM',
                 hardware: outfit.hardware
             };
         });
@@ -406,11 +416,12 @@ function renderOutfits() {
     outfitGrid.innerHTML = '';
 
     currentCollection.outfits.forEach((outfit, index) => {
+        const swatchHex = safeHex(outfit.color.hex);
         const card = document.createElement('div');
         card.className = 'technical-card';
         card.innerHTML = `
             <!-- Color Strip -->
-            <div class="color-swatch" style="background:linear-gradient(90deg,${outfit.color.hex},${outfit.color.hex}99);"></div>
+            <div class="color-swatch" style="background:linear-gradient(90deg,${swatchHex},${swatchHex}99);"></div>
 
             <!-- Card Body -->
             <div class="card-body">
@@ -418,7 +429,7 @@ function renderOutfits() {
 
                 <!-- Dress Name -->
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
-                    <input type="text" class="dress-name" value="${outfit.name}" data-index="${index}"
+                    <input type="text" class="dress-name" value="${escapeHtml(outfit.name)}" data-index="${index}"
                         style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;font-style:italic;color:var(--text-white);background:none;border:none;outline:none;flex:1;line-height:1.2;">
                     <button class="regen-name-btn" data-index="${index}" title="Regenerate name"
                         style="font-size:13px;color:var(--text-dim);background:none;border:none;padding:2px 4px;flex-shrink:0;transition:color 0.2s;">↺</button>
@@ -431,14 +442,14 @@ function renderOutfits() {
                         <button class="regen-color-btn" data-index="${index}" style="font-size:13px;color:var(--text-dim);background:none;border:none;padding:2px 4px;">↺</button>
                     </div>
                     <div class="color-pill">
-                        <span class="color-dot" style="background-color:${outfit.color.hex};box-shadow:0 0 8px ${outfit.color.hex}66;"></span>
-                        <input type="text" class="color-name" value="${outfit.color.name}" data-index="${index}"
+                        <span class="color-dot" style="background-color:${swatchHex};box-shadow:0 0 8px ${swatchHex}66;"></span>
+                        <input type="text" class="color-name" value="${escapeHtml(outfit.color.name)}" data-index="${index}"
                             style="background:none;border:none;outline:none;font-size:11px;color:var(--text-soft);width:130px;">
                     </div>
                     <div style="display:flex;gap:6px;margin-top:8px;">
-                        <input type="text" class="color-hex mono" value="${outfit.color.hex}" data-index="${index}"
+                        <input type="text" class="color-hex mono" value="${escapeHtml(outfit.color.hex)}" data-index="${index}"
                             style="background:rgba(255,255,255,0.03);border:1px solid var(--border-dim);border-radius:4px;padding:4px 8px;font-size:9px;color:var(--text-muted);width:80px;outline:none;">
-                        <input type="text" class="color-tcx mono" value="${outfit.color.tcx}" data-index="${index}"
+                        <input type="text" class="color-tcx mono" value="${escapeHtml(outfit.color.tcx)}" data-index="${index}"
                             style="background:rgba(255,255,255,0.03);border:1px solid var(--border-dim);border-radius:4px;padding:4px 8px;font-size:9px;color:var(--text-muted);flex:1;outline:none;">
                     </div>
                 </div>
@@ -451,18 +462,19 @@ function renderOutfits() {
                             <button class="regen-silhouette-btn" data-index="${index}" style="font-size:13px;color:var(--text-dim);background:none;border:none;padding:2px 4px;">↺</button>
                         </div>
                         <textarea class="silhouette" rows="2" data-index="${index}"
-                            style="width:100%;background:none;border:none;outline:none;font-size:12px;color:var(--text-soft);resize:none;line-height:1.6;">${outfit.silhouette}</textarea>
+                            style="width:100%;background:none;border:none;outline:none;font-size:12px;color:var(--text-soft);resize:none;line-height:1.6;">${escapeHtml(outfit.silhouette)}</textarea>
                     </div>
                     <div class="card-spec">
                         <div style="display:flex;justify-content:space-between;">
-                            <span class="card-spec-key">Fabric & GSM</span>
+                            <span class="card-spec-key">Fabric & Weight</span>
                             <button class="regen-fabric-btn" data-index="${index}" style="font-size:13px;color:var(--text-dim);background:none;border:none;padding:2px 4px;">↺</button>
                         </div>
                         <div style="display:flex;gap:8px;">
-                            <input type="text" class="fabric" value="${outfit.fabric}" data-index="${index}"
+                            <input type="text" class="fabric" value="${escapeHtml(outfit.fabric)}" data-index="${index}"
                                 style="background:none;border:none;outline:none;font-size:12px;color:var(--text-soft);flex:1;">
-                            <input type="text" class="gsm mono" value="${outfit.gsm}" data-index="${index}"
+                            <input type="text" class="gsm mono" value="${escapeHtml(outfit.gsm)}" data-index="${index}"
                                 style="background:none;border:none;outline:none;font-size:10px;color:var(--text-muted);width:70px;text-align:right;">
+                            <button class="regen-weight-btn" data-index="${index}" title="Regenerate weight" style="font-size:11px;color:var(--text-dim);background:none;border:none;padding:2px 2px;">↺</button>
                         </div>
                     </div>
                     <div class="card-spec">
@@ -470,7 +482,7 @@ function renderOutfits() {
                             <span class="card-spec-key">Hardware</span>
                             <button class="regen-hardware-btn" data-index="${index}" style="font-size:13px;color:var(--text-dim);background:none;border:none;padding:2px 4px;">↺</button>
                         </div>
-                        <input type="text" class="hardware" value="${outfit.hardware}" data-index="${index}"
+                        <input type="text" class="hardware" value="${escapeHtml(outfit.hardware)}" data-index="${index}"
                             style="background:none;border:none;outline:none;font-size:12px;color:var(--text-soft);width:100%;">
                     </div>
                 </div>
@@ -501,35 +513,42 @@ function renderOutfits() {
     document.querySelectorAll('.regen-name-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const index = parseInt(btn.dataset.index);
-            regenerateDressName(index);
+            regenerateDressName(index, btn);
         });
     });
 
     document.querySelectorAll('.regen-color-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const index = parseInt(btn.dataset.index);
-            regenerateColor(index);
+            regenerateColor(index, btn);
         });
     });
 
     document.querySelectorAll('.regen-silhouette-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const index = parseInt(btn.dataset.index);
-            regenerateSilhouette(index);
+            regenerateSilhouette(index, btn);
         });
     });
 
     document.querySelectorAll('.regen-fabric-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const index = parseInt(btn.dataset.index);
-            regenerateFabric(index);
+            regenerateFabric(index, btn);
         });
     });
 
     document.querySelectorAll('.regen-hardware-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const index = parseInt(btn.dataset.index);
-            regenerateHardware(index);
+            regenerateHardware(index, btn);
+        });
+    });
+
+    document.querySelectorAll('.regen-weight-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const index = parseInt(btn.dataset.index);
+            regenerateWeight(index, btn);
         });
     });
 }
@@ -557,10 +576,10 @@ function addInputListeners() {
         input.addEventListener('input', (e) => {
             const index = parseInt(e.target.dataset.index);
             currentCollection.outfits[index].color.hex = e.target.value;
-            // Update swatch color
-            const card = e.target.closest('.technical-card');
-            const swatch = card.querySelector('.color-swatch');
-            swatch.style.backgroundColor = e.target.value;
+            // Update swatch strip and dot (only for a complete, valid hex)
+            if (/^#[0-9a-f]{6}$/i.test(e.target.value.trim())) {
+                paintSwatch(e.target.closest('.technical-card'), e.target.value.trim());
+            }
         });
     });
 
@@ -605,8 +624,8 @@ function addInputListeners() {
     });
 }
 
-// Individual regeneration functions
-function regenerateDressName(index) {
+// Offline fallbacks — used only when /api/regenerate-field is unavailable
+function localRegenerateDressName(index) {
     const theme = themeNameInput.value;
     const newName = generateDressName(index, theme);
 
@@ -617,7 +636,7 @@ function regenerateDressName(index) {
     nameInput.value = newName;
 }
 
-function regenerateColor(index) {
+function localRegenerateColor(index) {
     const keywords = keywordInput.value.toLowerCase();
     let colors;
 
@@ -668,13 +687,13 @@ function regenerateColor(index) {
     const colorHexInput = card.querySelector('.color-hex');
     const colorTcxInput = card.querySelector('.color-tcx');
 
-    swatch.style.backgroundColor = newColor.hex;
+    paintSwatch(card, newColor.hex);
     colorNameInput.value = newColor.name;
     colorHexInput.value = newColor.hex;
     colorTcxInput.value = newColor.tcx;
 }
 
-function regenerateSilhouette(index) {
+function localRegenerateSilhouette(index) {
     const silhouettes = [
         'Oversized A-line with ventilation mesh panels and adjustable drawcords at waist',
         'Tapered fit with articulated construction and reinforced stress points throughout',
@@ -696,7 +715,7 @@ function regenerateSilhouette(index) {
     silhouetteInput.value = newSilhouette;
 }
 
-function regenerateFabric(index) {
+function localRegenerateFabric(index) {
     const keywords = keywordInput.value.toLowerCase();
     let fabrics, gsms;
 
@@ -729,7 +748,7 @@ function regenerateFabric(index) {
     gsmInput.value = newGsm;
 }
 
-function regenerateHardware(index) {
+function localRegenerateHardware(index) {
     const keywords = keywordInput.value.toLowerCase();
     let hardware;
 
@@ -751,6 +770,143 @@ function regenerateHardware(index) {
     hardwareInput.value = newHardware;
 }
 
+
+// ---- Regeneration via Gemini (/api/regenerate-field) ----
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function safeHex(hex) {
+    return /^#[0-9a-f]{6}$/i.test(String(hex || '').trim()) ? String(hex).trim() : '#0a0a0a';
+}
+
+function paintSwatch(card, hex) {
+    const h = safeHex(hex);
+    const swatch = card.querySelector('.color-swatch');
+    if (swatch) swatch.style.background = `linear-gradient(90deg,${h},${h}99)`;
+    const dot = card.querySelector('.color-dot');
+    if (dot) { dot.style.backgroundColor = h; dot.style.boxShadow = `0 0 8px ${h}66`; }
+}
+
+function showToast(message) {
+    const toast = document.createElement('div');
+    toast.textContent = message;
+    toast.style.cssText = 'position:fixed;bottom:32px;left:50%;transform:translateX(-50%);background:rgba(30,30,40,0.95);color:#a1a1aa;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:12px 24px;font-family:\'JetBrains Mono\',monospace;font-size:11px;letter-spacing:0.1em;z-index:9999;pointer-events:none;transition:opacity 0.4s;';
+    document.body.appendChild(toast);
+    setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 400); }, 3000);
+}
+
+function cardAt(index) {
+    return document.querySelectorAll('.technical-card')[index];
+}
+
+// Calls Gemini for one field. Shows a loading state on the button. Returns the data, or null on failure.
+async function callRegenAPI(field, btn, extra) {
+    const label = btn ? btn.textContent : '';
+    if (btn) { btn.textContent = '—'; btn.disabled = true; }
+    try {
+        const res = await fetch('/api/regenerate-field', {
+            method: 'POST',
+            headers: await apiHeaders(),
+            body: JSON.stringify({
+                field,
+                keywords: keywordInput.value.trim() || currentCollection.themeName || '',
+                themeName: themeNameInput.value,
+                ...extra
+            })
+        });
+        if (!res.ok) throw new Error(`regenerate ${field} failed with HTTP ${res.status}`);
+        return await res.json();
+    } catch (err) {
+        console.warn(err);
+        return null;
+    } finally {
+        if (btn) { btn.textContent = label; btn.disabled = false; }
+    }
+}
+
+function regenOutfitField(field, index, btn) {
+    return callRegenAPI(field, btn, { currentOutfit: currentCollection.outfits[index] });
+}
+
+async function regenerateDressName(index, btn) {
+    const data = await regenOutfitField('name', index, btn);
+    if (!data) return localRegenerateDressName(index);
+    currentCollection.outfits[index].name = data.name;
+    cardAt(index).querySelector('.dress-name').value = data.name;
+}
+
+async function regenerateColor(index, btn) {
+    const data = await regenOutfitField('color', index, btn);
+    if (!data) return localRegenerateColor(index);
+    const color = { name: data.name, hex: data.hex, tcx: data.tcx };
+    currentCollection.outfits[index].color = color;
+    const card = cardAt(index);
+    card.querySelector('.color-name').value = color.name;
+    card.querySelector('.color-hex').value = color.hex;
+    card.querySelector('.color-tcx').value = color.tcx;
+    paintSwatch(card, color.hex);
+}
+
+async function regenerateSilhouette(index, btn) {
+    const data = await regenOutfitField('silhouette', index, btn);
+    if (!data) return localRegenerateSilhouette(index);
+    currentCollection.outfits[index].silhouette = data.silhouette;
+    cardAt(index).querySelector('.silhouette').value = data.silhouette;
+}
+
+async function regenerateFabric(index, btn) {
+    const data = await regenOutfitField('fabric', index, btn);
+    if (!data) return localRegenerateFabric(index);
+    currentCollection.outfits[index].fabric = data.fabric;
+    currentCollection.outfits[index].gsm = data.weight;
+    const card = cardAt(index);
+    card.querySelector('.fabric').value = data.fabric;
+    card.querySelector('.gsm').value = data.weight;
+}
+
+async function regenerateWeight(index, btn) {
+    const data = await regenOutfitField('weight', index, btn);
+    if (!data) return showToast('Could not regenerate weight. Try again.');
+    currentCollection.outfits[index].gsm = data.weight;
+    cardAt(index).querySelector('.gsm').value = data.weight;
+}
+
+async function regenerateHardware(index, btn) {
+    const data = await regenOutfitField('hardware', index, btn);
+    if (!data) return localRegenerateHardware(index);
+    currentCollection.outfits[index].hardware = data.hardware;
+    cardAt(index).querySelector('.hardware').value = data.hardware;
+}
+
+// Collection title + the three narrative sections (buttons live in studio.js: data-regen-collection="<field>")
+const COLLECTION_FIELD_INPUTS = {
+    themeName: themeNameInput,
+    atmosphere: atmosphereInput,
+    protagonist: protagonistInput,
+    philosophy: philosophyInput
+};
+
+async function regenerateCollectionField(field, btn) {
+    const input = COLLECTION_FIELD_INPUTS[field];
+    if (!input) return;
+    const data = await callRegenAPI(field, btn, { narrative: currentCollection.narrative || {} });
+    if (!data) return showToast('Could not regenerate right now. Try again.');
+    input.value = data[field];
+    if (field === 'themeName') {
+        currentCollection.themeName = data[field];
+    } else {
+        currentCollection.narrative = currentCollection.narrative || {};
+        currentCollection.narrative[field] = data[field];
+    }
+}
+
+document.querySelectorAll('[data-regen-collection]').forEach(btn => {
+    btn.addEventListener('click', () => regenerateCollectionField(btn.dataset.regenCollection, btn));
+});
 
 // Generate sketch prompts (sectioned)
 function generateSketchPrompt(index) {
@@ -774,7 +930,7 @@ COLOR PALETTE:
 Primary: ${outfit.color.name} (${outfit.color.hex}, Pantone ${outfit.color.tcx})
 
 MATERIALS:
-- Fabric: ${outfit.fabric} (${outfit.gsm} GSM)
+- Fabric: ${outfit.fabric} (${outfit.gsm})
 - Hardware: ${outfit.hardware}
 
 RENDERING STYLE:
@@ -1184,12 +1340,11 @@ magicBtn.addEventListener('click', async function () {
     try {
         // Step 1: Theme
         setLoadingStep(0);
-        const themeName = generateThemeName(keywords);
-        await new Promise(r => setTimeout(r, 300)); // small pause for UX
-
+        
         // Step 2: Narrative
         setLoadingStep(1);
         const narrative = await generateNarrative(keywords);
+        const themeName = (narrative.themeName && narrative.themeName.trim()) || generateThemeName(keywords);
 
         // Step 3: Outfits
         setLoadingStep(2);
@@ -1222,12 +1377,23 @@ magicBtn.addEventListener('click', async function () {
 
         resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
+        // Refresh the usage counter shown in the header
+        if (typeof window.__auraRefreshUsage === 'function') window.__auraRefreshUsage();
+
         // Step 5: Moodboard (async, non-blocking)
         generateMoodboard(keywords, themeName);
 
     } catch (error) {
         console.error('Generation error:', error);
         hideLoading();
+
+        if (error.limitReached) {
+            magicBtn.textContent = '✦  Generate Collection';
+            magicBtn.disabled = false;
+            if (typeof window.__auraShowLimit === 'function') window.__auraShowLimit();
+            return;
+        }
+
         // Show a soft non-blocking toast instead of a native browser alert
         const toast = document.createElement('div');
         toast.textContent = 'AI unavailable — loading fallback collection.';
@@ -1272,7 +1438,7 @@ async function generateMoodboard(keywords, themeName) {
     try {
         const res = await fetch('/api/generate-moodboard', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: await apiHeaders(),
             body: JSON.stringify({ keywords, themeName })
         });
 

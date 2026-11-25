@@ -1,10 +1,9 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { generateText } from '../../lib/gemini';
+import { requireUser, isStudioUser } from '../../lib/auth';
 import { logError } from '../../lib/supabase';
 import log from '../../lib/logger';
 import { checkRateLimit } from '../../lib/rateLimit';
 
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
-const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-2.0-flash' });
 
 function getClientIp(req) {
     return (
@@ -19,9 +18,12 @@ export default async function handler(req, res) {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
+    const user = await requireUser(req, res);
+    if (!user) return;
+
     const ip = getClientIp(req);
 
-    const rateCheck = checkRateLimit(ip, { limit: 30, windowMs: 60 * 60 * 1000 });
+    const rateCheck = await checkRateLimit(`generate-moodboard:${user.id}`, { limit: isStudioUser(user) ? 30 : 5, windowMs: 60 * 60 * 1000 });
     if (!rateCheck.allowed) {
         log.warn('generate-moodboard rate limited', { ip });
         return res.status(429).json({ error: 'Too many requests. Please wait before generating again.' });
@@ -59,9 +61,7 @@ IMPORTANT:
 - visualReferences should be specific: films, artists, architects, locations, art movements
 - midjourneyPrompt should be richly detailed (100+ words) and produce a stunning moodboard`;
 
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        const text = response.text();
+        const text = await generateText(prompt);
 
         let moodboard;
         try {

@@ -20,7 +20,7 @@ export default function Studio() {
             } else {
                 setUser(session.user);
                 setAuthChecked(true);
-                checkUsage(session.user);
+                checkUsage();
             }
         });
 
@@ -31,63 +31,47 @@ export default function Studio() {
         return () => listener.subscription.unsubscribe();
     }, [router]);
 
-    async function checkUsage(u) {
+    // Supabase access token for API calls — the server verifies it to identify the user.
+    async function authHeaders() {
+        const { data } = await supabase.auth.getSession();
+        const token = data.session?.access_token;
+        return token ? { Authorization: `Bearer ${token}` } : {};
+    }
+
+    async function checkUsage() {
         try {
             const res = await fetch('/api/check-usage', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user_id: u.id, user_email: u.email, action: 'check' })
+                headers: { 'Content-Type': 'application/json', ...(await authHeaders()) }
             });
+            if (!res.ok) return null;
             const data = await res.json();
             setTier(data.tier || 'free');
             if (data.tier !== 'studio') {
                 setUsage({ used: data.used || 0, remaining: data.remaining ?? 1, limit: data.limit || 1 });
             }
-        } catch (e) { /* fail open */ }
-    }
-
-    async function incrementUsage(u) {
-        try {
-            const res = await fetch('/api/check-usage', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user_id: u.id, user_email: u.email, action: 'increment' })
-            });
-            const data = await res.json();
-            if (data.tier !== 'studio') {
-                setUsage({ used: data.used || 0, remaining: data.remaining ?? 0, limit: data.limit || 1 });
-            }
-        } catch (e) { /* fail open */ }
+            return data;
+        } catch (e) {
+            return null;
+        }
     }
 
     // Expose generation gate to app.js via window
     useEffect(() => {
         if (!authChecked || !user) return;
         window.__auraUser = { id: user.id, email: user.email, tier };
+        window.__auraAuthHeaders = authHeaders;
+        window.__auraShowLimit = () => setShowLimitModal(true);
+        window.__auraRefreshUsage = checkUsage;
         window.__auraCheckGenerate = async () => {
             if (tier === 'studio') return true;
-            try {
-                const res = await fetch('/api/check-usage', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: user.id, user_email: user.email, action: 'check' })
-                });
-                if (!res.ok) {
-                    console.warn('check-usage responded with status', res.status);
-                    return true; // Fail open so generation is not blocked by server errors
-                }
-                const data = await res.json();
-                if (data.allowed === false) {
-                    setShowLimitModal(true);
-                    return false;
-                }
-                // Increment on successful check
-                await incrementUsage(user);
-                return true;
-            } catch (e) {
-                console.warn('check-usage failed:', e);
-                return true; // Fail open
+            // UX pre-check only — the server enforces the quota in /api/generate-narrative.
+            const data = await checkUsage();
+            if (data && data.allowed === false) {
+                setShowLimitModal(true);
+                return false;
             }
+            return true;
         };
     }, [authChecked, user, tier]);
 
@@ -268,7 +252,7 @@ export default function Studio() {
                 <div id="results" className="hidden">
                     {/* Collection Title */}
                     <section style={{ marginBottom: '48px' }}>
-                        <div className="section-label">Collection Title</div>
+                        <div className="section-label">Collection Title <button type="button" className="regen-btn" data-regen-collection="themeName" title="Regenerate title">↺</button></div>
                         <input type="text" id="theme-name" placeholder="Collection Name…" />
                     </section>
 
@@ -281,19 +265,19 @@ export default function Studio() {
                         <div className="narrative-container">
                             <div className="narrative-section">
                                 <span className="narrative-number">— I —</span>
-                                <div className="narrative-section-title">The Atmosphere</div>
+                                <div className="narrative-section-title">The Atmosphere <button type="button" className="regen-btn" data-regen-collection="atmosphere" title="Regenerate this section">↺</button></div>
                                 <textarea id="atmosphere" rows={5}></textarea>
                             </div>
 
                             <div className="narrative-section">
                                 <span className="narrative-number">— II —</span>
-                                <div className="narrative-section-title">The Protagonist</div>
+                                <div className="narrative-section-title">The Protagonist <button type="button" className="regen-btn" data-regen-collection="protagonist" title="Regenerate this section">↺</button></div>
                                 <textarea id="protagonist" rows={5}></textarea>
                             </div>
 
                             <div className="narrative-section">
                                 <span className="narrative-number">— III —</span>
-                                <div className="narrative-section-title">The Design Philosophy</div>
+                                <div className="narrative-section-title">The Design Philosophy <button type="button" className="regen-btn" data-regen-collection="philosophy" title="Regenerate this section">↺</button></div>
                                 <textarea id="philosophy" rows={5}></textarea>
                             </div>
                         </div>

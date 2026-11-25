@@ -1,38 +1,46 @@
-// In-memory IP rate limiter for AI generation endpoints.
-// Per-instance only — resets on cold start, which is acceptable for a personal tool.
-// Prevents burst abuse of the Gemini API key within a single server instance.
+// Rate limiter for AI endpoints.
+// Primary: Supabase hit_rate_limit() — shared across all Vercel instances and cold starts
+// (supabase/migrations/001_core_tables_and_security.sql).
+// Fallback: per-instance in-memory counter, used only if Supabase is unavailable.
 
-const store = new Map();
+import { getSupabase } from './supabase';
+import log from './logger';
 
-// Clean up expired entries every 15 minutes to prevent unbounded memory growth
+const memory = new Map();
+
+function checkInMemory(key, limit, windowMs) {
+    const now = Date.now();
+    const entry = memory.get(key);
+    if (!entry || now > entry.resetAt) {
+        memory.set(key, { count: 1, resetAt: now + windowMs });
+        return true;
+    }
+    entry.count++;
+    return entry.count <= limit;
+}
+
+// Clean up expired in-memory entries every 15 minutes
 setInterval(() => {
     const now = Date.now();
-    for (const [key, entry] of store.entries()) {
-        if (now > entry.resetAt) store.delete(key);
+    for (const [key, entry] of memory.entries()) {
+        if (now > entry.resetAt) memory.delete(key);
     }
-}, 15 * 60 * 1000);
+}, 15 * 60 * 1000).unref?.();
 
 /**
- * Check whether an IP is within the allowed rate limit.
- * @param {string} ip
- * @param {object} options
- * @param {number} options.limit      - Max requests allowed in the window (default: 30)
- * @param {number} options.windowMs   - Window size in milliseconds (default: 1 hour)
- * @returns {{ allowed: boolean, remaining?: number, resetAt?: number }}
+ * Count one request for `key` and report whether it is within the limit.
+ * @returns {Promise<{ allowed: boolean }>}
  */
-export function checkRateLimit(ip, { limit = 30, windowMs = 60 * 60 * 1000 } = {}) {
-    const now = Date.now();
-    const entry = store.get(ip);
-
-    if (!entry || now > entry.resetAt) {
-        store.set(ip, { count: 1, resetAt: now + windowMs });
-        return { allowed: true, remaining: limit - 1 };
+export async function checkRateLimit(key, { limit = 30, windowMs = 60 * 60 * 1000 } = {}) {
+    const db = getSupabase();
+    if (db) {
+        const { data, error } = await db.rpc('hit_rate_limit', {
+            p_key: key,
+            p_limit: limit,
+            p_window_seconds: Math.round(windowMs / 1000),
+        });
+        if (!error && typeof data === 'boolean') return { allowed: data };
+        log.warn('hit_rate_limit unavailable, using in-memory limiter', { error: error?.message });
     }
-
-    if (entry.count >= limit) {
-        return { allowed: false, resetAt: entry.resetAt };
-    }
-
-    entry.count++;
-    return { allowed: true, remaining: limit - entry.count };
+    return { allowed: checkInMemory(key, limit, windowMs) };
 }
