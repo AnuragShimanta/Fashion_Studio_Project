@@ -168,7 +168,10 @@ Anurag_Studio_NextJS/
 ```env
 # Google Gemini AI
 GOOGLE_API_KEY=your_google_ai_api_key
-GEMINI_MODEL=gemini-pro          # optional, defaults to gemini-pro
+GEMINI_MODEL=gemini-3.6-flash            # optional, tried first
+GEMINI_FALLBACK_MODEL=gemini-3.5-flash   # optional, tried second
+# lib/gemini.js then falls back to its built-in defaults (gemini-3.6-flash, gemini-3.5-flash).
+# 503/429/500 retries the same model once; 404 (retired model) skips to the next one.
 
 # Supabase
 SUPABASE_URL=https://your-project-id.supabase.co
@@ -311,7 +314,6 @@ Audited every button label, loading text, and status indicator. Changes:
 | IMPROVE-05 | Stop sending full collection JSON to `save-session` — save metadata only | Medium |
 | IMPROVE-07 | Convert `app.js` to React components with `useState`/`useReducer` | High (refactor) |
 | IMPROVE-08 | Keyboard accessibility — Escape closes modals, `aria-pressed` on toggles | Medium |
-| IMPROVE-09 | Pin Gemini model to a versioned ID (e.g. `gemini-1.5-pro-001`) | Low |
 
 ---
 

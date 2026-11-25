@@ -1,10 +1,10 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { generateText } from '../../lib/gemini';
+import { requireUser } from '../../lib/auth';
+import { getUsage, recordGeneration } from '../../lib/usage';
 import { logError } from '../../lib/supabase';
 import log from '../../lib/logger';
 import { checkRateLimit } from '../../lib/rateLimit';
 
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY);
-const model = genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-2.0-flash' });
 
 function getClientIp(req) {
     return (
@@ -19,9 +19,12 @@ export default async function handler(req, res) {
         return res.status(405).json({ error: 'Method not allowed' });
     }
 
+    const user = await requireUser(req, res);
+    if (!user) return;
+
     const ip = getClientIp(req);
 
-    const rateCheck = checkRateLimit(ip, { limit: 30, windowMs: 60 * 60 * 1000 });
+    const rateCheck = checkRateLimit(`user:${user.id}`, { limit: 30, windowMs: 60 * 60 * 1000 });
     if (!rateCheck.allowed) {
         log.warn('generate-narrative rate limited', { ip });
         return res.status(429).json({ error: 'Too many requests. Please wait before generating again.' });
@@ -31,6 +34,18 @@ export default async function handler(req, res) {
 
     if (!keywords) {
         return res.status(400).json({ error: 'Keywords are required' });
+    }
+
+    // Free-tier quota — enforced here, not in the browser. Fail closed if usage can't be read.
+    let usage;
+    try {
+        usage = await getUsage(user);
+    } catch (err) {
+        log.error('generate-narrative usage check failed', { error: err.message });
+        return res.status(503).json({ error: 'usage_unavailable', message: 'Could not check your usage. Please try again.' });
+    }
+    if (!usage.allowed) {
+        return res.status(403).json({ error: 'limit_reached', message: 'You have used your free generation for this month.', ...usage });
     }
 
     log.info('generate-narrative', { keywords: keywords.substring(0, 50), ip });
@@ -69,9 +84,7 @@ Return ONLY a JSON object with this exact structure:
   "philosophy": "your philosophy text here"
 }`;
 
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        const text = response.text();
+        const text = await generateText(prompt);
 
         let narrative;
         try {
@@ -89,6 +102,12 @@ Return ONLY a JSON object with this exact structure:
                 protagonist: text.substring(text.length / 3, 2 * text.length / 3),
                 philosophy: text.substring(2 * text.length / 3)
             };
+        }
+
+        try {
+            await recordGeneration(user);
+        } catch (err) {
+            log.error('generate-narrative usage record failed', { error: err.message, user: user.id });
         }
 
         log.info('generate-narrative success', { ip });
