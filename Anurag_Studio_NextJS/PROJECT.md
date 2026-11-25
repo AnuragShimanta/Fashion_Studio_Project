@@ -333,3 +333,13 @@ Audited every button label, loading text, and status indicator. Changes:
 ---
 
 *Last updated: February 2026*
+
+---
+
+## Database setup (required)
+
+Run `supabase/migrations/001_core_tables_and_security.sql` once in the Supabase SQL Editor before deploying.
+It creates `generation_usage`, `rate_limits`, `user_sessions` and `error_logs`, the atomic
+`claim_generation` / `release_generation` / `hit_rate_limit` functions, and turns on row-level
+security (including owner-only policies on `saved_collections`). It is safe to re-run.
+Without it, free-tier generation fails closed with "Could not check your usage".

@@ -1,5 +1,5 @@
 import { generateText } from '../../lib/gemini';
-import { requireUser } from '../../lib/auth';
+import { requireUser, isStudioUser } from '../../lib/auth';
 import { logError } from '../../lib/supabase';
 import log from '../../lib/logger';
 import { checkRateLimit } from '../../lib/rateLimit';
@@ -194,7 +194,7 @@ export default async function handler(req, res) {
 
     const ip = getClientIp(req);
 
-    const rateCheck = checkRateLimit(`user:${user.id}`, { limit: 60, windowMs: 60 * 60 * 1000 });
+    const rateCheck = await checkRateLimit(`regenerate-field:${user.id}`, { limit: isStudioUser(user) ? 60 : 30, windowMs: 60 * 60 * 1000 });
     if (!rateCheck.allowed) {
         log.warn('regenerate-field rate limited', { ip });
         return res.status(429).json({ error: 'Too many requests. Please wait before regenerating again.' });

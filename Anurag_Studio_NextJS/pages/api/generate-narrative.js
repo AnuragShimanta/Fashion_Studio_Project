@@ -1,6 +1,6 @@
 import { generateText } from '../../lib/gemini';
-import { requireUser } from '../../lib/auth';
-import { getUsage, recordGeneration } from '../../lib/usage';
+import { requireUser, isStudioUser } from '../../lib/auth';
+import { claimGeneration, releaseGeneration } from '../../lib/usage';
 import { logError } from '../../lib/supabase';
 import log from '../../lib/logger';
 import { checkRateLimit } from '../../lib/rateLimit';
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
 
     const ip = getClientIp(req);
 
-    const rateCheck = checkRateLimit(`user:${user.id}`, { limit: 30, windowMs: 60 * 60 * 1000 });
+    const rateCheck = await checkRateLimit(`generate-narrative:${user.id}`, { limit: isStudioUser(user) ? 30 : 10, windowMs: 60 * 60 * 1000 });
     if (!rateCheck.allowed) {
         log.warn('generate-narrative rate limited', { ip });
         return res.status(429).json({ error: 'Too many requests. Please wait before generating again.' });
@@ -36,16 +36,16 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Keywords are required' });
     }
 
-    // Free-tier quota — enforced here, not in the browser. Fail closed if usage can't be read.
-    let usage;
+    // Free-tier quota — claimed atomically before calling Gemini, released if Gemini fails.
+    let claimed;
     try {
-        usage = await getUsage(user);
+        claimed = await claimGeneration(user);
     } catch (err) {
-        log.error('generate-narrative usage check failed', { error: err.message });
+        log.error('generate-narrative usage claim failed', { error: err.message });
         return res.status(503).json({ error: 'usage_unavailable', message: 'Could not check your usage. Please try again.' });
     }
-    if (!usage.allowed) {
-        return res.status(403).json({ error: 'limit_reached', message: 'You have used your free generation for this month.', ...usage });
+    if (!claimed) {
+        return res.status(403).json({ error: 'limit_reached', message: 'You have used your free generation for this month.' });
     }
 
     log.info('generate-narrative', { keywords: keywords.substring(0, 50), ip });
@@ -104,16 +104,11 @@ Return ONLY a JSON object with this exact structure:
             };
         }
 
-        try {
-            await recordGeneration(user);
-        } catch (err) {
-            log.error('generate-narrative usage record failed', { error: err.message, user: user.id });
-        }
-
         log.info('generate-narrative success', { ip });
         res.json(narrative);
 
     } catch (error) {
+        await releaseGeneration(user);
         await logError('GEMINI_ERROR', error.message, '/api/generate-narrative', { keywords }, ip);
         res.status(500).json({ error: 'Failed to generate narrative', message: error.message });
     }
